@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexio Energy | RVU Campus monitoring (mock)</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Colors taken from nexioenergy.com (accessed 2026-12-23): favicon #294732 and #B0CC1F; CSS tokens
+   forest oklch(30% .06 150), primary oklch(46% .12 150), lime oklch(85% .18 125). Hex values below are approximations. */
+:root{
+  --forest:#294732; --forest-2:#1f3827; --primary:#2f7d4f; --leaf:#62a37a; --lime:#b0cc1f;
+  --bg:#f5f8f5; --card:#fff; --border:#dbe4dd; --fg:#15221a; --muted:#5c6b62;
+  --ok:#2f7d4f; --warn:#d99a0b; --bad:#c63d2f; --off:#8a948d;
+  --new:#2f7d4f; --old:#b0cc1f;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:14px}
+h1,h2,h3,.display{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--forest);color:#e8f0ea;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px}
+.brand img{width:40px;height:40px;border-radius:50%;background:#fff}
+.brand b{font-family:"Space Grotesk";font-size:18px;color:#fff;display:block;line-height:1.1}
+.brand span{font-size:11px;color:#b9cfc0}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#d3e2d8;text-decoration:none;margin-bottom:2px;font-weight:500}
+nav a:hover{background:#34583f}
+nav a.active{background:var(--lime);color:#1d2b05;font-weight:600}
+.side-foot{margin-top:auto;font-size:11px;color:#9db8a6;line-height:1.5;padding:8px 6px}
+main{padding:0 28px 40px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:20px;gap:12px;flex-wrap:wrap}
+header.top h1{font-size:22px}
+header.top small{color:var(--muted)}
+.pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e6f0e9;color:var(--forest)}
+.pill.sim{background:#fff4d6;color:#7a5600}
+.pill.ro{background:#e8eef8;color:#2b4a7a}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.off{background:var(--off)}
+.dot.live{animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.kpi .label{color:var(--muted);font-size:12px;font-weight:500}
+.kpi .val{font-family:"Space Grotesk";font-size:28px;font-weight:700;margin-top:4px;color:var(--forest)}
+.kpi .val small{font-size:14px;color:var(--muted);font-weight:500}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.accent{background:var(--forest);color:#fff;border-color:var(--forest)}
+.kpi.accent .label,.kpi.accent .sub{color:#b9cfc0}.kpi.accent .val{color:var(--lime)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:18px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{position:static;height:auto}}
+.card h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.card h3 small{font-family:Inter;font-weight:400;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+svg text{font-family:Inter;font-size:11px;fill:#5c6b62}
+.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.block{border:1px solid var(--border);border-radius:10px;padding:12px;background:#fff;cursor:pointer;transition:.15s}
+.block:hover{border-color:var(--primary);box-shadow:0 2px 10px #2f7d4f22}
+.block.off{background:#f1f3f1;border-style:dashed;color:#6d776f}
+.block .row{display:flex;justify-content:space-between;align-items:center}
+.block .tx{font-size:11px;color:var(--muted);font-weight:600}
+.block .name{font-weight:600;margin:2px 0 6px}
+.block .kw{font-family:"Space Grotesk";font-size:20px;font-weight:700;color:var(--forest)}
+.block .kw small{font-size:12px;color:var(--muted);font-weight:500}
+.bar{height:6px;background:#e6ede8;border-radius:3px;overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:var(--primary)}
+.tag{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600}
+.tag.new{background:#d8ecdf;color:#1d5a37}.tag.old{background:#eef5c8;color:#556600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border);background:#f7faf7;position:sticky;top:0}
+td{padding:9px 10px;border-bottom:1px solid #edf1ee}
+tr.click{cursor:pointer}tr.click:hover td{background:#f3f8f4}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+.sev{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.sev.info{background:#e8eef8;color:#2b4a7a}.sev.warn{background:#fff0c9;color:#7a5600}.sev.high{background:#fde0dc;color:#9a2a1f}
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--forest)}
+.btn.on{background:var(--forest);color:#fff;border-color:var(--forest)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:#1d2b05}
+select.btn{padding:7px 8px}
+.drawer{position:fixed;right:0;top:0;height:100vh;width:420px;max-width:100%;background:#fff;box-shadow:-8px 0 30px #0003;transform:translateX(105%);transition:.25s;z-index:20;overflow:auto}
+.drawer.open{transform:none}
+.drawer .hd{background:var(--forest);color:#fff;padding:18px}
+.drawer .hd h2{font-size:18px}.drawer .hd small{color:#b9cfc0}
+.drawer .bd{padding:16px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:#f5f8f5;border-radius:8px;padding:10px}
+.kv span{display:block;color:var(--muted);font-size:11px}.kv b{font-family:"Space Grotesk";font-size:17px}
+.close{float:right;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.meter{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.meter .big{font-family:"Space Grotesk";font-size:30px;font-weight:700;color:var(--forest)}
+.note{background:#fff4d6;border:1px solid #f0d78a;color:#6b4d00;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:16px}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+.flow .node{flex:1;min-width:110px;text-align:center;border:1px solid var(--border);border-radius:10px;padding:10px;background:#f7faf7}
+.flow .node b{display:block;font-family:"Space Grotesk";font-size:17px;color:var(--forest)}
+.flow .arrow{color:var(--leaf);font-size:18px}
+.mode{font-weight:700;padding:3px 10px;border-radius:6px}
+.mode.grid{background:#d8ecdf;color:#1d5a37}.mode.dg{background:#fde7c3;color:#7a4a00}
+footer{margin-top:30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <img src="nexio-logo.jpg" alt="Nexio Energy logo">
+      <div><b>Nexio Energy</b><span>Engineering ROI from Sunlight</span></div>
+    </div>
+    <nav id="nav">
+      <a href="#overview" data-p="overview">&#9632; Site overview</a>
+      <a href="#inverters" data-p="inverters">&#9632; Inverters</a>
+      <a href="#meters" data-p="meters">&#9632; Meters &amp; grid/DG</a>
+      <a href="#alarms" data-p="alarms">&#9632; Alarms</a>
+      <a href="#reports" data-p="reports">&#9632; Reports</a>
+    </nav>
+    <div class="side-foot">
+      Phase 1: monitoring only.<br>No control actions exist in this app.<br><br>
+      MOCK UI. All numbers are simulated.
+    </div>
+  </aside>
+  <main>
+    <header class="top">
+      <div>
+        <h1 id="title">Site overview</h1>
+        <small>RVU Campus &middot; 21 PV inverters &middot; 16 radio blocks &middot; 3 energy meters</small>
+      </div>
+      <div class="pills">
+        <span class="pill sim">Simulated data</span>
+        <span class="pill ro">Read-only (Phase 1)</span>
+        <span class="pill"><i class="dot live"></i> <span id="clock">--:--:--</span></span>
+        <select class="btn" id="modeSel" title="Demo only: changes the simulated site mode, not any equipment">
+          <option value="grid">Demo: site on GRID</option>
+          <option value="dg">Demo: site on DG</option>
+        </select>
+      </div>
+    </header>
+    <div id="view"></div>
+    <footer>Mock for Nexio Energy / RVU Campus. Block and inverter list follows the 9 Dec 2026 proposal revision (working assumption). No real register data is used.</footer>
+  </main>
+</div>
+<div class="drawer" id="drawer"></div>
+
+<script>
+/* ---------- Site model (from reference/proposals/2026-12-17-nexio-project-summary.md, 9 Dec block list) ---------- */
+const BLOCKS = [
+ {tx:1, name:'AB1 Block A', plant:'new', inv:[[80,'Make TBC']]},
+ {tx:2, name:'AB1 Block B', plant:'new', inv:[[110,'Make TBC']]},
+ {tx:3, name:'AB1 Block C', plant:'new', inv:[[125,'Make TBC']]},
+ {tx:4, name:'AB1 Block D', plant:'new', inv:[[150,'Make TBC']]},
+ {tx:5, name:'AB2 Wing A+B', plant:'new', inv:[[110,'Make TBC'],[110,'Make TBC'],[100,'Make TBC']]},
+ {tx:6, name:'AB2 Wing C', plant:'new', inv:[[125,'Make TBC']]},
+ {tx:7, name:'Admin', plant:'old', inv:[[50,'Delta RPI M50A']]},
+ {tx:8, name:'Chemical Engg', plant:'old', inv:[[50,'Delta RPI M50A']]},
+ {tx:9, name:'ECE', plant:'old', inv:[[50,'Delta RPI M50A'],[20,'Delta RPI M20A']]},
+ {tx:10,name:'EXTC', plant:'old', off:true, inv:[[30,'Delta 30 kW (TBC)']]},
+ {tx:11,name:'Food Court', plant:'old', inv:[[50,'Havells Enviro 50 kW'],[50,'Havells Enviro 50 kW']]},
+ {tx:12,name:'ISE', plant:'old', inv:[[30,'Delta RPI-30A']]},
+ {tx:13,name:'MEC', plant:'old', off:true, inv:[[50,'Delta RPI M50A'],[30,'Solis S5-GC30K']]},
+ {tx:14,name:'AML Block', plant:'old', inv:[[30,'Delta RPI-30A']]},
+ {tx:15,name:'O&M IT', plant:'old', inv:[[30,'Delta RPI-30A']]},
+ {tx:16,name:'RVU Admin', plant:'old', inv:[[30,'Delta RPI-30A']]},
+];
+const INVS = [];
+BLOCKS.forEach(b=>b.inv.forEach(([kw,model])=>{
+  const n = INVS.length+1;
+  INVS.push({n, id:'INV-'+String(n).padStart(2,'0'), kw, model, tx:b.tx, block:b.name, plant:b.plant, off:!!b.off,
+    seed:(n*37%11)/11, factor:0.93+((n*53)%7)/100, life:Math.round(kw*(900+((n*131)%400)))});
+}));
+
+/* ---------- Deterministic simulation ---------- */
+function cloud(inv,min){ // smooth cloud dips, deterministic per inverter and minute
+  const a=Math.sin(min/23+inv.seed*6)*Math.sin(min/7+inv.seed*3);
+  return 1-0.22*Math.max(0,a);
+}
+function acKw(inv,min,jit=0){
+  if(inv.off) return 0;
+  const h=min/60; if(h<6.2||h>18.4) return 0;
+  const x=(h-6.2)/12.2, base=Math.pow(Math.sin(Math.PI*x),1.2);
+  return Math.max(0, inv.kw*0.88*base*cloud(inv,min)*inv.factor*(1+jit));
+}
+function siteLoad(min){ const h=min/60; return 950+380*Math.exp(-Math.pow((h-14)/4.5,2))+40*Math.sin(min/11); }
+function nowMin(){ const d=new Date(); return d.getHours()*60+d.getMinutes()+d.getSeconds()/60; }
+function todayKwh(inv,upto){ let e=0; for(let m=0;m<=upto;m+=5) e+=acKw(inv,m)*5/60; return e; }
+function fmt(v,d=1){ return Number(v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+let mode='grid';
+
+function snapshot(){
+  const m=nowMin(), live=INVS.map(i=>{
+    const jit=(Math.random()-.5)*0.02, p=acKw(i,m,jit);
+    return {...i, p, today:todayKwh(i,m), dcv:p>0?(560+120*(p/i.kw)+Math.random()*3):0,
+      dca:p>0?(p*1000/ (560+120*(p/i.kw))/0.97):0, temp:p>0?(34+22*(p/i.kw)+Math.random()):0, online:!i.off};
+  });
+  const sum=f=>live.filter(f).reduce((a,i)=>a+i.p,0);
+  const load=siteLoad(m), solar=sum(()=>true);
+  return {m, live, solar, newKw:sum(i=>i.plant==='new'), oldKw:sum(i=>i.plant==='old'),
+    todayAll:live.reduce((a,i)=>a+i.today,0), load, net:load-solar};
+}
+
+/* ---------- Views ---------- */
+const $=s=>document.querySelector(s);
+const statusOf=i=>i.off?['Offline','off']:(i.p>0?['Generating','']:['Standby (night)','warn']);
+
+function chart(){
+  const W=760,H=240,L=40,B=26,T=10,R=10, pw=W-L-R, ph=H-T-B;
+  const mNow=Math.floor(nowMin()), pts=[]; for(let m=5*60;m<=19*60;m+=5) pts.push(m);
+  const dat=pts.map(m=>{let n=0,o=0;INVS.forEach(i=>{const p=m<=mNow?acKw(i,m):null; if(p!==null) (i.plant==='new'?n+=p:o+=p);}); return {m,n,o,show:m<=mNow};});
+  const maxY=1400, x=m=>L+(m-5*60)/(14*60)*pw, y=v=>T+ph-(v/maxY)*ph;
+  const vis=dat.filter(d=>d.show);
+  const area=(get,base)=>vis.length?('M'+vis.map(d=>x(d.m)+','+y(base(d)+get(d))).join(' L')+' L'+vis.map(d=>x(d.m)+','+y(base(d))).reverse().join(' L')+'Z'):'';
+  let g=''; for(let v=0;v<=1400;v+=350) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e4ebe6"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let h=6;h<=19;h+=2) g+=`<text x="${x(h*60)}" y="${H-8}" text-anchor="middle">${String(h).padStart(2,'0')}:00</text>`;
+  const load='M'+dat.map(d=>x(d.m)+','+y(siteLoad(d.m))).join(' L');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}
+   <path d="${area(d=>d.n,()=>0)}" fill="#2f7d4f" opacity=".85"/>
+   <path d="${area(d=>d.o,d=>d.n)}" fill="#b0cc1f" opacity=".95"/>
+   <path d="${load}" fill="none" stroke="#294732" stroke-width="1.6" stroke-dasharray="4 3"/>
+   </svg>`;
+}
+
+function overview(s){
+  const online=s.live.filter(i=>i.online).length, gen=s.live.filter(i=>i.p>0).length;
+  const acRated=INVS.reduce((a,i)=>a+i.kw,0);
+  const solarSrc=Math.min(s.solar,s.load);
+  const gridKw = mode==='grid'? Math.max(0,s.net):0, dgKw = mode==='dg'? Math.max(0,s.net):0;
+  const blocks=BLOCKS.map(b=>{
+    const inv=s.live.filter(i=>i.tx===b.tx), p=inv.reduce((a,i)=>a+i.p,0), cap=inv.reduce((a,i)=>a+i.kw,0);
+    return `<div class="block ${b.off?'off':''}" onclick="openBlock(${b.tx})">
+      <div class="row"><span class="tx">Tx-${b.tx}</span><span class="tag ${b.plant}">${b.plant==='new'?'NEW PLANT':'EXISTING'}</span></div>
+      <div class="name">${b.name}</div>
+      ${b.off?`<div class="status"><i class="dot off"></i>Offline</div><div style="font-size:11px;margin-top:4px">Disconnected for waterproofing</div>`
+        :`<div class="kw">${fmt(p,1)} <small>kW / ${cap} kW</small></div><div class="bar"><div style="width:${Math.min(100,p/cap*100)}%"></div></div>`}
+    </div>`}).join('');
+  return `
+  <div class="kpis">
+    <div class="card kpi accent"><div class="label">Solar power now</div><div class="val">${fmt(s.solar,0)} <small style="color:#b9cfc0">kW</small></div><div class="sub">of ${acRated} kW AC installed</div></div>
+    <div class="card kpi"><div class="label">Energy today</div><div class="val">${fmt(s.todayAll/1000,2)} <small>MWh</small></div><div class="sub">${fmt(s.todayAll/ (1562*0.64+500),2)} kWh/kWp (approx.)</div></div>
+    <div class="card kpi"><div class="label">Inverters online</div><div class="val">${online}<small> / 21</small></div><div class="sub">${gen} generating &middot; ${21-online} offline</div></div>
+    <div class="card kpi"><div class="label">Site power source</div><div class="val" style="font-size:22px"><span class="mode ${mode}">${mode==='grid'?'GRID':'DIESEL GENERATOR'}</span></div><div class="sub">Solar covers ${fmt(solarSrc/s.load*100,0)}% of load</div></div>
+    <div class="card kpi"><div class="label">Active alarms</div><div class="val">${ALARMS.filter(a=>a.active).length}</div><div class="sub">${ALARMS.filter(a=>a.active&&a.sev==='warn').length} warning &middot; ${ALARMS.filter(a=>a.active&&a.sev==='info').length} info</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Site power today <span class="legend"><span><i style="background:#2f7d4f"></i>New plant</span><span><i style="background:#b0cc1f"></i>Existing plant</span><span><i style="background:none;border-top:2px dashed #294732;height:0;width:14px"></i>Site load</span></span></h3>${chart()}</div>
+    <div class="card"><h3>Power flow <small>kW now</small></h3>
+      <div class="flow" style="flex-direction:column;align-items:stretch">
+        <div class="node"><b>${fmt(s.solar,0)}</b>Solar (21 inverters)</div>
+        <div class="arrow" style="text-align:center">&#8595;</div>
+        <div class="node"><b>${fmt(s.load,0)}</b>Campus load</div>
+        <div class="arrow" style="text-align:center">&#8593;</div>
+        <div class="node"><b>${fmt(mode==='grid'?gridKw:dgKw,0)}</b>${mode==='grid'?'Grid import':'DG supply'} (meter)</div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted)">New plant ${fmt(s.newKw,0)} kW &middot; Existing ${fmt(s.oldKw,0)} kW</div>
+    </div>
+  </div>
+  <div class="card"><h3>Blocks <small>click a block for inverter detail</small></h3><div class="blocks">${blocks}</div></div>`;
+}
+
+function invTable(s,filter){
+  const rows=s.live.filter(i=>filter==='all'||i.plant===filter||(filter==='off'&&!i.online)).map(i=>{
+    const [st,c]=statusOf(i);
+    return `<tr class="click" onclick="openInv(${i.n})"><td><b>${i.id}</b></td><td>Tx-${i.tx} &middot; ${i.block}</td><td>${i.model}</td>
+    <td>${i.kw}</td><td>${i.online?fmt(i.p,1):'&mdash;'}</td><td>${i.online?fmt(i.today,0):'&mdash;'}</td>
+    <td><span class="status"><i class="dot ${c}"></i>${st}</span></td><td>${i.online?'just now':'no data'}</td></tr>`}).join('');
+  return `<div class="filters">${[['all','All 21'],['new','New plant'],['old','Existing plant'],['off','Offline']].map(([k,l])=>`<button class="btn ${filter===k?'on':''}" onclick="setFilter('${k}')">${l}</button>`).join('')}</div>
+  <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>ID</th><th>Block (radio)</th><th>Model</th><th>Rated kW</th><th>AC now kW</th><th>Today kWh</th><th>Status</th><th>Last poll</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function meters(s){
+  const m=s.m, gridKw=mode==='grid'?Math.max(0,s.net):0, exp=mode==='grid'&&s.net<0?-s.net:0;
+  const dg=mode==='dg'?Math.max(0,s.net):0;
+  const card=(title,kw,on,extra)=>`<div class="card"><h3>${title} <span class="status"><i class="dot ${on?'':'off'}"></i>${on?'Energised':'Off'}</span></h3>
+    <div class="big">${on?fmt(kw,0):'0'} <small style="font-size:14px;color:var(--muted)">kW</small></div>
+    <div class="kv" style="margin-top:12px"><div><span>Voltage L-L</span><b>${on?fmt(414+Math.sin(m)*2,0):'0'} V</b></div><div><span>Frequency</span><b>${on?fmt(on&&title.startsWith('DG')?50.1:49.97+Math.sin(m/3)*.04,2):'0.00'} Hz</b></div>
+    <div><span>Power factor</span><b>${on?'0.9'+(5+Math.round(Math.sin(m)*2)):'&mdash;'}</b></div><div><span>${extra[0]}</span><b>${extra[1]}</b></div></div></div>`;
+  return `<div class="note">The site runs on grid or on DG, never both. The mode selector at the top is a demo switch for the mock, not a control.
+  In DG mode, a monitoring system should watch DG loading so a future Phase 2 controller can limit solar (see the proposal summary, section 5).</div>
+  <div class="meter">
+   ${card('Grid meter (MFM)',gridKw,mode==='grid',['Export now',fmt(exp,0)+' kW'])}
+   ${card('DG-1 meter (650 kVA)',dg/2,mode==='dg',['Loading',mode==='dg'?fmt(dg/2/650/0.9*100,0)+' %':'&mdash;'])}
+   ${card('DG-2 meter (650 kVA)',dg/2,mode==='dg',['Loading',mode==='dg'?fmt(dg/2/650/0.9*100,0)+' %':'&mdash;'])}
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Source status</h3><div class="flow">
+    <div class="node"><b>${mode==='grid'?'GRID':'DG'}</b>Active source (ATS)</div><span class="arrow">&rarr;</span>
+    <div class="node"><b>${fmt(s.load,0)} kW</b>Campus load</div><span class="arrow">&larr;</span>
+    <div class="node"><b>${fmt(s.solar,0)} kW</b>Solar</div></div></div>`;
+}
+
+const ALARMS=[
+ {sev:'info',grp:'Tx-10 EXTC',msg:'Radio block offline: disconnected for waterproofing (expected)',since:'2026-12-09 10:00',active:true},
+ {sev:'info',grp:'Tx-13 MEC',msg:'Radio block offline: disconnected for waterproofing (expected)',since:'2026-12-09 10:00',active:true},
+ {sev:'warn',grp:'INV-09 ECE',msg:'Inverter temperature high (simulated)',since:'today 13:42',active:true},
+ {sev:'warn',grp:'Tx-5 AB2 Wing A+B',msg:'Poll timeout, recovered after 2 retries (simulated)',since:'today 11:05',cleared:'today 11:07',active:false},
+ {sev:'high',grp:'INV-12 Food Court',msg:'Grid voltage out of range (simulated)',since:'yesterday 15:20',cleared:'yesterday 15:26',active:false},
+ {sev:'warn',grp:'Controller',msg:'4G signal weak, data buffered then sent (simulated)',since:'yesterday 02:10',cleared:'yesterday 02:48',active:false},
+];
+let alarmTab='active';
+function alarms(){
+  const rows=ALARMS.filter(a=>alarmTab==='active'?a.active:!a.active).map(a=>`<tr><td><span class="sev ${a.sev}">${a.sev.toUpperCase()}</span></td><td>${a.grp}</td><td>${a.msg}</td><td>${a.since}</td><td>${a.cleared||'&mdash;'}</td></tr>`).join('');
+  return `<div class="filters"><button class="btn ${alarmTab==='active'?'on':''}" onclick="alarmTab='active';render()">Active</button><button class="btn ${alarmTab==='history'?'on':''}" onclick="alarmTab='history';render()">History</button></div>
+  <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Severity</th><th>Source</th><th>Message</th><th>Raised</th><th>Cleared</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function reports(s){
+  return `<div class="note">Report downloads use simulated numbers. Real reports would come from the controller's stored data (100+ days buffer target).</div>
+  <div class="meter">
+   <div class="card"><h3>Daily plant summary</h3><p style="color:var(--muted)">Per-inverter energy for today, rated power and status.</p><button class="btn lime" onclick="csvDaily()">Download CSV</button></div>
+   <div class="card"><h3>Power trend (5-min)</h3><p style="color:var(--muted)">Plant AC power from 05:00 until now, new and existing plant.</p><button class="btn lime" onclick="csvTrend()">Download CSV</button></div>
+   <div class="card"><h3>Alarm log</h3><p style="color:var(--muted)">Active and historical alarms.</p><button class="btn lime" onclick="csvAlarms()">Download CSV</button></div>
+  </div>`;
+}
+function dl(name,rows){ const b=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); }
+function csvDaily(){ const s=snapshot(); dl('nexio-rvu-daily-simulated.csv',[['id','block','model','rated_kw','ac_kw_now','today_kwh','status'],...s.live.map(i=>[i.id,'"'+i.block+'"','"'+i.model+'"',i.kw,fmt(i.p,1).replace(/,/g,''),fmt(i.today,0).replace(/,/g,''),statusOf(i)[0]])]); }
+function csvTrend(){ const mn=Math.floor(nowMin()),r=[['time','new_kw','existing_kw']]; for(let m=300;m<=mn;m+=5){let n=0,o=0;INVS.forEach(i=>i.plant==='new'?n+=acKw(i,m):o+=acKw(i,m)); r.push([String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),n.toFixed(1),o.toFixed(1)]);} dl('nexio-rvu-trend-simulated.csv',r); }
+function csvAlarms(){ dl('nexio-rvu-alarms-simulated.csv',[['severity','source','message','raised','cleared'],...ALARMS.map(a=>[a.sev,'"'+a.grp+'"','"'+a.msg+'"','"'+a.since+'"','"'+(a.cleared||'')+'"'])]); }
+
+/* ---------- Drawer ---------- */
+function openInv(n){ const s=snapshot(), i=s.live.find(x=>x.n===n), [st]=statusOf(i);
+  const kv=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`, on=i.online&&i.p>0;
+  $('#drawer').innerHTML=`<div class="hd"><button class="close" onclick="closeD()">&times;</button><h2>${i.id}</h2><small>Tx-${i.tx} &middot; ${i.block} &middot; ${i.model}</small></div>
+  <div class="bd"><p><span class="status"><i class="dot ${statusOf(i)[1]}"></i>${st}</span> <span class="tag ${i.plant}">${i.plant==='new'?'NEW PLANT':'EXISTING'}</span></p>
+  ${i.online?`<div class="kv">
+   ${kv('AC power',fmt(i.p,1)+' kW')}${kv('Rated',i.kw+' kW')}
+   ${kv('Today',fmt(i.today,0)+' kWh')}${kv('Lifetime',fmt(i.life+i.today,0)+' kWh')}
+   ${kv('DC voltage',on?fmt(i.dcv,0)+' V':'&mdash;')}${kv('DC current',on?fmt(i.dca,1)+' A':'&mdash;')}
+   ${kv('AC voltage (R-Y-B)',on?'414 / 415 / 413 V':'&mdash;')}${kv('Frequency',on?'49.97 Hz':'&mdash;')}
+   ${kv('Power factor',on?'0.99':'&mdash;')}${kv('Heatsink temp',on?fmt(i.temp,0)+' &deg;C':'&mdash;')}
+  </div>`:`<div class="note">No data. This block is disconnected for waterproofing and will be integrated later. The monitoring system skips it quickly so other inverters are not slowed.</div>`}
+  <p style="color:var(--muted);font-size:12px;margin-top:14px">Simulated values. Real fields depend on each inverter's register map (not yet received). Read-only: there is no control here.</p></div>`;
+  $('#drawer').classList.add('open'); }
+function openBlock(tx){ const s=snapshot(), b=BLOCKS.find(x=>x.tx===tx), inv=s.live.filter(i=>i.tx===tx);
+  $('#drawer').innerHTML=`<div class="hd"><button class="close" onclick="closeD()">&times;</button><h2>Tx-${tx} &middot; ${b.name}</h2><small>${inv.length} inverter${inv.length>1?'s':''} on this radio</small></div>
+  <div class="bd">${inv.map(i=>`<div class="card" style="margin-bottom:10px;cursor:pointer" onclick="openInv(${i.n})"><b>${i.id}</b> &middot; ${i.model}<div class="kv" style="margin-top:8px">${[['AC now',i.online?fmt(i.p,1)+' kW':'offline'],['Today',i.online?fmt(i.today,0)+' kWh':'&mdash;']].map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div></div>`).join('')}</div>`;
+  $('#drawer').classList.add('open'); }
+function closeD(){ $('#drawer').classList.remove('open'); }
+
+/* ---------- Router ---------- */
+let invFilter='all';
+function setFilter(f){ invFilter=f; render(); }
+const TITLES={overview:'Site overview',inverters:'Inverters',meters:'Meters & grid/DG',alarms:'Alarms',reports:'Reports'};
+function render(){
+  const p=(location.hash||'#overview').slice(1), page=TITLES[p]?p:'overview', s=snapshot();
+  $('#title').textContent=TITLES[page];
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.p===page));
+  $('#view').innerHTML = page==='overview'?overview(s): page==='inverters'?invTable(s,invFilter): page==='meters'?meters(s): page==='alarms'?alarms(): reports(s);
+  $('#clock').textContent=new Date().toLocaleTimeString('en-IN');
+}
+$('#modeSel').onchange=e=>{mode=e.target.value;render();};
+window.addEventListener('hashchange',()=>{closeD();render();});
+render(); setInterval(()=>{ if(!$('#drawer').classList.contains('open')) render(); else $('#clock').textContent=new Date().toLocaleTimeString('en-IN'); },3000);
+</script>
+</body>
+</html>
