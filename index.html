@@ -116,7 +116,8 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
       <a href="#reports" data-p="reports">&#9632; Reports</a>
     </nav>
     <div class="side-foot">
-      Phase 1: monitoring only.<br>No control actions exist in this app.<br><br>
+      Phase 1: monitoring only.<br>No control actions exist in this app.<br>
+      Later phase: changes are proposed first and applied only after operator approval.<br><br>
       MOCK UI. All numbers are simulated.
     </div>
   </aside>
@@ -130,9 +131,9 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
         <span class="pill sim">Simulated data</span>
         <span class="pill ro">Read-only (Phase 1)</span>
         <span class="pill"><i class="dot live"></i> <span id="clock">--:--:--</span></span>
-        <select class="btn" id="modeSel" title="Demo only: changes the simulated site mode, not any equipment">
-          <option value="grid">Demo: site on GRID</option>
-          <option value="dg">Demo: site on DG</option>
+        <select class="btn" id="modeSel" title="Demo only: pick which source the simulated site runs on. Solar runs alongside either one. This does not control any equipment.">
+          <option value="grid">Simulate source: Grid + Solar</option>
+          <option value="dg">Simulate source: Diesel generator (DG) + Solar</option>
         </select>
       </div>
     </header>
@@ -233,11 +234,12 @@ function overview(s){
         :`<div class="kw">${fmt(p,1)} <small>kW / ${cap} kW</small></div><div class="bar"><div style="width:${Math.min(100,p/cap*100)}%"></div></div>`}
     </div>`}).join('');
   return `
+  <div class="note"><b>Solar runs in both modes</b> (Grid + Solar, or DG + Solar). <b>No direct changes:</b> this platform only reads data in Phase 1. In a later phase, any change is proposed to an operator first and applied only after approval.</div>
   <div class="kpis">
     <div class="card kpi accent"><div class="label">Solar power now</div><div class="val">${fmt(s.solar,0)} <small style="color:#b9cfc0">kW</small></div><div class="sub">of ${acRated} kW AC installed</div></div>
     <div class="card kpi"><div class="label">Energy today</div><div class="val">${fmt(s.todayAll/1000,2)} <small>MWh</small></div><div class="sub">${fmt(s.todayAll/ (1562*0.64+500),2)} kWh/kWp (approx.)</div></div>
     <div class="card kpi"><div class="label">Inverters online</div><div class="val">${online}<small> / 21</small></div><div class="sub">${gen} generating &middot; ${21-online} offline</div></div>
-    <div class="card kpi"><div class="label">Site power source</div><div class="val" style="font-size:22px"><span class="mode ${mode}">${mode==='grid'?'GRID':'DIESEL GENERATOR'}</span></div><div class="sub">Solar covers ${fmt(solarSrc/s.load*100,0)}% of load</div></div>
+    <div class="card kpi"><div class="label">Site power source</div><div class="val" style="font-size:22px"><span class="mode ${mode}">${mode==='grid'?'GRID':'DIESEL GENERATOR'}</span></div><div class="sub">+ Solar, covering ${fmt(solarSrc/s.load*100,0)}% of load</div></div>
     <div class="card kpi"><div class="label">Active alarms</div><div class="val">${ALARMS.filter(a=>a.active).length}</div><div class="sub">${ALARMS.filter(a=>a.active&&a.sev==='warn').length} warning &middot; ${ALARMS.filter(a=>a.active&&a.sev==='info').length} info</div></div>
   </div>
   <div class="grid2">
@@ -273,8 +275,9 @@ function meters(s){
     <div class="big">${on?fmt(kw,0):'0'} <small style="font-size:14px;color:var(--muted)">kW</small></div>
     <div class="kv" style="margin-top:12px"><div><span>Voltage L-L</span><b>${on?fmt(414+Math.sin(m)*2,0):'0'} V</b></div><div><span>Frequency</span><b>${on?fmt(on&&title.startsWith('DG')?50.1:49.97+Math.sin(m/3)*.04,2):'0.00'} Hz</b></div>
     <div><span>Power factor</span><b>${on?'0.9'+(5+Math.round(Math.sin(m)*2)):'&mdash;'}</b></div><div><span>${extra[0]}</span><b>${extra[1]}</b></div></div></div>`;
-  return `<div class="note">The site runs on grid or on DG, never both. The mode selector at the top is a demo switch for the mock, not a control.
-  In DG mode, a monitoring system should watch DG loading so a future Phase 2 controller can limit solar (see the proposal summary, section 5).</div>
+  return `<div class="note"><b>Solar runs in both modes.</b> The site takes its main source from either the grid or the diesel generators (DG), never both, and solar adds to whichever is active.
+  The selector at the top only simulates the source for this mock. It does not control anything.<br>
+  <b>No direct changes.</b> In Phase 1 this platform only reads data. In a later phase, any change (for example limiting solar while on DG) would be proposed to an operator first, and applied only after the operator approves it.</div>
   <div class="meter">
    ${card('Grid meter (MFM)',gridKw,mode==='grid',['Export now',fmt(exp,0)+' kW'])}
    ${card('DG-1 meter (650 kVA)',dg/2,mode==='dg',['Loading',mode==='dg'?fmt(dg/2/650/0.9*100,0)+' %':'&mdash;'])}
