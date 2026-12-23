@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#294732">
 <title>Nexio Energy | RVU Campus monitoring (mock)</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -49,7 +50,7 @@ header.top small{color:var(--muted)}
 .kpi.accent{background:var(--forest);color:#fff;border-color:var(--forest)}
 .kpi.accent .label,.kpi.accent .sub{color:#b9cfc0}.kpi.accent .val{color:var(--lime)}
 .grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:18px}
-@media(max-width:1100px){.grid2{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{position:static;height:auto}}
+
 .card h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .card h3 small{font-family:Inter;font-weight:400;color:var(--muted);font-size:12px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
@@ -99,6 +100,56 @@ select.btn{padding:7px 8px}
 .mode{font-weight:700;padding:3px 10px;border-radius:6px}
 .mode.grid{background:#d8ecdf;color:#1d5a37}.mode.dg{background:#fde7c3;color:#7a4a00}
 footer{margin-top:30px;color:var(--muted);font-size:12px}
+@media(max-width:1100px){
+  .grid2{grid-template-columns:1fr}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  aside{position:sticky;top:0;z-index:15;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px}
+  .brand{padding:0}
+  nav{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav a{white-space:nowrap;margin:0;padding:8px 12px;min-height:40px}
+}
+@media(max-width:760px){
+  body{font-size:14px}
+  aside{padding:8px 10px}
+  .brand img{width:32px;height:32px}
+  .brand b{font-size:16px}
+  .brand span{display:none}
+  nav{flex:1 1 100%}
+  main{padding:0 12px 28px}
+  header.top{padding:12px 0;margin-bottom:14px}
+  header.top h1{font-size:19px}
+  header.top small{font-size:12px}
+  .pills{width:100%}
+  .pills select.btn{width:100%;font-size:16px;min-height:42px}
+  .pill{font-size:11px;padding:4px 8px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .kpis .kpi.accent{grid-column:1 / -1}
+  .card{padding:12px}
+  .kpi .val{font-size:22px}
+  .kpi .val[style]{font-size:18px!important}
+  .grid2{gap:10px;margin-bottom:14px}
+  .card h3{flex-wrap:wrap;gap:6px}
+  .legend{flex-wrap:wrap;gap:4px 12px}
+  .blocks{grid-template-columns:1fr 1fr;gap:8px}
+  .block{padding:10px}
+  .block .kw{font-size:17px}
+  .block .name{font-size:13px}
+  table{min-width:640px}
+  .btn{min-height:40px}
+  .filters{gap:6px}
+  .drawer{width:100%}
+  .drawer .bd{padding:14px}
+  .meter{grid-template-columns:1fr}
+  .flow{flex-direction:column;align-items:stretch}
+  .flow .arrow{text-align:center;transform:rotate(90deg)}
+  .note{font-size:12px;padding:9px 12px}
+  footer{font-size:11px}
+}
+@media(max-width:380px){
+  .blocks{grid-template-columns:1fr}
+}
+@media(max-width:760px){td:first-child{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -199,14 +250,15 @@ const $=s=>document.querySelector(s);
 const statusOf=i=>i.off?['Offline','off']:(i.p>0?['Generating','']:['Standby (night)','warn']);
 
 function chart(){
-  const W=760,H=240,L=40,B=26,T=10,R=10, pw=W-L-R, ph=H-T-B;
+  const mobile=window.innerWidth<760;
+  const W=mobile?Math.max(290,window.innerWidth-24-26):760, H=mobile?210:240, L=mobile?34:40,B=26,T=10,R=10, pw=W-L-R, ph=H-T-B;
   const mNow=Math.floor(nowMin()), pts=[]; for(let m=5*60;m<=19*60;m+=5) pts.push(m);
   const dat=pts.map(m=>{let n=0,o=0;INVS.forEach(i=>{const p=m<=mNow?acKw(i,m):null; if(p!==null) (i.plant==='new'?n+=p:o+=p);}); return {m,n,o,show:m<=mNow};});
   const maxY=1400, x=m=>L+(m-5*60)/(14*60)*pw, y=v=>T+ph-(v/maxY)*ph;
   const vis=dat.filter(d=>d.show);
   const area=(get,base)=>vis.length?('M'+vis.map(d=>x(d.m)+','+y(base(d)+get(d))).join(' L')+' L'+vis.map(d=>x(d.m)+','+y(base(d))).reverse().join(' L')+'Z'):'';
   let g=''; for(let v=0;v<=1400;v+=350) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e4ebe6"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  for(let h=6;h<=19;h+=2) g+=`<text x="${x(h*60)}" y="${H-8}" text-anchor="middle">${String(h).padStart(2,'0')}:00</text>`;
+  for(let h=6;h<=19;h+=(mobile?3:2)) g+=`<text x="${x(h*60)}" y="${H-8}" text-anchor="middle">${String(h).padStart(2,'0')}:00</text>`;
   const load='M'+dat.map(d=>x(d.m)+','+y(siteLoad(d.m))).join(' L');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}
    <path d="${area(d=>d.n,()=>0)}" fill="#2f7d4f" opacity=".85"/>
@@ -345,6 +397,8 @@ function render(){
 }
 $('#modeSel').onchange=e=>{mode=e.target.value;render();};
 window.addEventListener('hashchange',()=>{closeD();render();});
+let lastW=window.innerWidth, rt;
+window.addEventListener('resize',()=>{ if(window.innerWidth===lastW) return; lastW=window.innerWidth; clearTimeout(rt); rt=setTimeout(render,200); });
 render(); setInterval(()=>{ if(!$('#drawer').classList.contains('open')) render(); else $('#clock').textContent=new Date().toLocaleTimeString('en-IN'); },3000);
 </script>
 </body>
