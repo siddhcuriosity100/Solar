@@ -461,12 +461,12 @@ function totals(){
   lines.forEach(l=>{l.sellRate=l.rate*k(l)*(l.sec==='Services'?1:1+(+c.contingency||0)/100);l.sell=l.sellRate*l.qty});
   const sellMat=(mat+cont)*(1+m), sellSvc=svc*(c.svcMargin?1+m:1);
   const pack=sellMat*(+c.pack||0)/100, frt=sellMat*(+c.freight||0)/100;
-  const base=sellMat+sellSvc+pack+frt, gst=base*(+c.gst||0)/100, grand=base+gst;
+  const base=sellMat+sellSvc+pack+frt, sw=lines.filter(l=>l.id==='sv_eng').reduce((a,l)=>a+l.sell,0), gst=(base-sw)*(+c.gst||0)/100, grand=base+gst;
   const r=+c.round||1, grandR=Math.round(grand/r)*r;
   const bySec={};SECS.forEach(s=>bySec[s]={cost:0,sell:0});lines.forEach(l=>{bySec[l.sec].cost+=l.cost;bySec[l.sec].sell+=l.sell});
   const byGrp={};raw.forEach(l=>{byGrp[l.grp]=(byGrp[l.grp]||0)+l.qty*l.rate});
   const cost=mat+svc+cont;
-  return {lines,mat,svc,cont,cost,sellMat,sellSvc,pack,frt,base,gst,grand,grandR,bySec,byGrp,profit:base-pack-frt-cost};
+  return {sw,lines,mat,svc,cont,cost,sellMat,sellSvc,pack,frt,base,gst,grand,grandR,bySec,byGrp,profit:base-pack-frt-cost};
 }
 
 /* ---------------- outputs ---------------- */
@@ -501,7 +501,7 @@ function recalc(){
 function renderBom(T){
   const sc=$('#showCost').checked;let h=`<thead><tr><th>#</th><th>Description</th><th>Unit</th><th class="n">Qty</th>${sc?'<th class="n">Cost rate</th><th class="n">Cost</th>':''}<th class="n">Sell rate</th><th class="n">Amount</th></tr></thead><tbody>`,n=0;
   SECS.forEach(s=>{const ls=T.lines.filter(l=>l.sec===s);if(!ls.length)return;h+=`<tr class="sec"><td colspan="${sc?8:6}">${s}</td></tr>`;
-    ls.forEach(l=>{n++;h+=`<tr><td>${n}</td><td>${esc(l.desc)}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${sc?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate*g)}</td><td class="n">${inr(l.sell*g)}</td></tr>`});
+    ls.forEach(l=>{n++;h+=`<tr><td>${n}</td><td>${esc(l.desc)}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${sc?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate)}</td><td class="n">${inr(l.sell)}</td></tr>`});
     h+=`<tr class="st"><td></td><td colspan="3">Subtotal: ${s}</td>${sc?`<td></td><td class="n">${inr(T.bySec[s].cost)}</td>`:''}<td></td><td class="n">${inr(T.bySec[s].sell)}</td></tr>`});
   $('#bomT').innerHTML=h+'</tbody>';
 }
@@ -527,13 +527,13 @@ function termsHtml(p){
 function printDoc(internal,go=true){
   const T=totals(),p=S.project,c=S.com;let rows='',n=0;const g=internal?1:1+(+c.gst||0)/100;
   SECS.forEach(s=>{const ls=T.lines.filter(l=>l.sec===s);if(!ls.length)return;rows+=`<tr class="sec"><td colspan="${internal?8:6}"><b>${s}</b></td></tr>`;
-    ls.forEach(l=>{n++;rows+=`<tr><td>${n}</td><td>${esc(l.desc.replace(/\s*\[V[^\]]*\]/,''))}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${internal?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate*g)}</td><td class="n">${inr(l.sell*g)}</td></tr>`});
-    rows+=`<tr class="st"><td></td><td colspan="${internal?6:4}" style="text-align:right">Subtotal: ${s}</td><td class="n"><b>${inr(T.bySec[s].sell*g)}</b></td></tr>`});
+    ls.forEach(l=>{n++;rows+=`<tr><td>${n}</td><td>${esc(l.desc.replace(/\s*\[V[^\]]*\]/,''))}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${internal?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate*(l.id==='sv_eng'?1:g))}</td><td class="n">${inr(l.sell*(l.id==='sv_eng'?1:g))}</td></tr>`});
+    rows+=`<tr class="st"><td></td><td colspan="${internal?6:4}" style="text-align:right">Subtotal: ${s}</td><td class="n"><b>${inr(ls.reduce((a,l)=>a+l.sell*(l.id==='sv_eng'?1:g),0))}</b></td></tr>`});
   $('#printArea').innerHTML=`<div class="qhd"><img src="${document.querySelector('header.top img').src}" alt=""><div><h1>${internal?'Internal cost sheet':'Quotation'}</h1><div style="color:var(--muted);font-size:9.5pt">Nexio Energy · Solar monitoring &amp; control</div></div><div class="sp"></div><div class="ref">Ref: <b>${esc(p.ref)}</b><br>Date: ${esc(p.date)}<br>Valid for ${esc(p.validity)} days</div></div>
   ${internal?`<div class="internal"><b>INTERNAL. Do not send.</b> Total cost ${inr(T.cost)} · margin ${c.margin} % · contingency ${c.contingency} % · gross profit ${inr(T.profit)}</div>`:''}
   <div class="qmeta"><div><b>Client:</b> ${esc(p.client||'–')}</div><div><b>Prepared by:</b> ${esc(p.preparedBy||'–')}</div><div style="grid-column:1/-1"><b>Site / project:</b> ${esc(p.site||'–')}</div></div>
   <table><thead><tr><th>#</th><th>Description</th><th>Unit</th><th class="n">Qty</th>${internal?'<th class="n">Cost rate</th><th class="n">Cost</th>':''}<th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-  <table class="qtot">${internal?`<tr><td>Materials</td><td class="n">${inr(T.sellMat)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt)}</td></tr>`:''}<tr><td><b>Total excl. GST</b></td><td class="n"><b>${inr(T.base)}</b></td></tr><tr><td>GST (${c.gst} %)</td><td class="n">${inr(T.gst)}</td></tr><tr class="g"><td>Total incl. GST</td><td class="n">${inr(T.grandR)}</td></tr>`:`<tr><td>Materials</td><td class="n">${inr(T.sellMat*g)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc*g)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack*g)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt*g)}</td></tr>`:''}${Math.abs(T.grandR-T.grand)>=1?`<tr><td>Rounding</td><td class="n">${inr(T.grandR-T.grand)}</td></tr>`:''}<tr class="g"><td>Total</td><td class="n">${inr(T.grandR)}</td></tr>`}</table>
+  <table class="qtot">${internal?`<tr><td>Materials</td><td class="n">${inr(T.sellMat)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt)}</td></tr>`:''}<tr><td><b>Total excl. GST</b></td><td class="n"><b>${inr(T.base)}</b></td></tr><tr><td>GST (${c.gst} %)</td><td class="n">${inr(T.gst)}</td></tr><tr class="g"><td>Total incl. GST</td><td class="n">${inr(T.grandR)}</td></tr>`:`<tr><td>Materials</td><td class="n">${inr(T.sellMat*g)}</td></tr><tr><td>Services</td><td class="n">${inr((T.sellSvc-T.sw)*g+T.sw)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack*g)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt*g)}</td></tr>`:''}${Math.abs(T.grandR-T.grand)>=1?`<tr><td>Rounding</td><td class="n">${inr(T.grandR-T.grand)}</td></tr>`:''}<tr class="g"><td>Total</td><td class="n">${inr(T.grandR)}</td></tr>`}</table>
   <div class="qterms"><h3>Notes</h3><ol>${termsHtml(p)}</ol></div>`;
   if(go)setTimeout(()=>window.print(),60);
 }
