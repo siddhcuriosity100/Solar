@@ -61,6 +61,12 @@ td input.r{text-align:right}
 .side{position:sticky;top:56px}
 .tot .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
 .tot .row b{font-family:"Space Grotesk"}
+.tot .bh{font:700 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.tot .bh small{font:500 11.5px Inter;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.tot .row.hd{border-bottom:none;padding-bottom:1px}
+.tot .row.hd span{font-weight:700;color:var(--forest)}
+.tot .ln{display:flex;justify-content:space-between;gap:10px;padding:1px 0 1px 12px;font-size:12.5px;color:var(--muted)}
+.tot .ln span:last-child{white-space:nowrap}
 .tot .grand{background:var(--forest);color:#fff;border-radius:10px;padding:12px 14px;margin-top:10px}
 .tot .grand .big{font-size:26px;color:var(--lime)}
 .tot .grand small{color:#cfe4c8}
@@ -203,9 +209,9 @@ td input.r{text-align:right}
 const DEFAULT_RATES = [
  // cat, id, name, unit, rate, extra
  ['Radio','rad_phx','Phoenix Contact RAD-2400-IFS (2.4 GHz, star / mesh)','no',58500,{fast:1}],
- ['Radio','rad_vl230','Velonics Air485 RL230 (865 MHz LoRa, pole mount, built-in antenna)','no',4500,{builtin:1}],
- ['Radio','rad_vl130','Velonics Air485 RL130 (865 MHz LoRa, DIN rail)','no',2900,{}],
- ['Radio','rad_vgw600','Velonics GW600 gateway (4G + LoRa, receiver side)','no',12500,{}],
+ ['Radio','rad_vl230','Air485 RL230 (865 MHz LoRa, pole mount, built-in antenna)','no',4500,{builtin:1}],
+ ['Radio','rad_vl130','Air485 RL130 (865 MHz LoRa, DIN rail)','no',2900,{}],
+ ['Radio','rad_vgw600','GW600 gateway (4G + LoRa, receiver side)','no',12500,{}],
  ['Radio','rad_none','No radio (wired RS485 only)','no',0,{none:1}],
  ['Antenna','ant_omni','2.4 GHz outdoor omni antenna','no',1500],
  ['Antenna','ant_dir','2.4 GHz directional panel antenna','no',2500],
@@ -270,6 +276,7 @@ const DEFAULT_RATES = [
  ['Computer','ipc_none','No computer','no',0],
  ['Interface','usb485','Isolated USB-to-RS485 adapter (industrial)','no',3000],
  ['Interface','usb485_none','No adapter (PLC handles RS485)','no',0],
+ ['Router','rt_4g12','4G industrial router (SIM, Ethernet / RS485)','no',12000],
  ['Router','rt_rut956','Teltonika RUT956 4G dual-SIM router (India ETA / MTCTE)','no',30000],
  ['Router','rt_rut241','Teltonika RUT241 4G router (single SIM)','no',14000],
  ['Router','rt_none','No router (campus internet)','no',0],
@@ -284,7 +291,7 @@ const DEFAULT_RATES = [
  ['Services','sv_node','Installation per wireless node (mount, wire, test)','node',2500],
  ['Services','sv_meter','Meter installation and wiring (excl. CT / PT)','meter',1500],
  ['Services','sv_survey','Site survey and line-of-sight check','visit',15000],
- ['Services','sv_eng','Engineering, software and dashboard setup (add PLC programming if a PLC is used)','lot',45000],
+ ['Services','sv_eng','Complete software, dashboard and SCADA','lot',350000],
  ['Services','sv_comm','Commissioning, on site (per engineer-day) [V proposal ₹17,500]','day',17500],
  ['Services','sv_travel','Travel, lodging and boarding (per trip)','trip',12000],
  ['Services','sv_train','Customer training','session',8000],
@@ -405,7 +412,7 @@ function renderBuild(){
   $('#cables').innerHTML=S.cables.length?`<table><thead><tr><th>Run</th><th>Cable</th><th class="n">Length (m)</th><th class="n">Cost</th><th></th></tr></thead><tbody>${S.cables.map((c,i)=>`<tr><td><input data-p="cables.${i}.name" value="${esc(c.name)}"></td><td><select data-p="cables.${i}.type" style="width:100%;font:13px Inter;padding:4px">${opts('Cable',c.type)}</select></td><td style="width:110px"><input class="r" type="number" data-p="cables.${i}.len" value="${c.len}"></td><td class="n" data-cost="cable:${c.id}"></td><td><button class="btn del" data-del="cables:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No bulk cable runs.</p>';
   $('#extras').innerHTML=S.extras.length?`<table><thead><tr><th>Description</th><th style="width:80px">Unit</th><th class="n" style="width:90px">Qty</th><th class="n" style="width:120px">Cost rate (₹)</th><th class="n">Cost</th><th></th></tr></thead><tbody>${S.extras.map((x,i)=>`<tr><td><input data-p="extras.${i}.name" value="${esc(x.name)}" placeholder="Item description"></td><td><input data-p="extras.${i}.unit" value="${esc(x.unit)}"></td><td><input class="r" type="number" data-p="extras.${i}.qty" value="${x.qty}"></td><td><input class="r" type="number" data-p="extras.${i}.rate" value="${x.rate}"></td><td class="n" data-cost="extra:${x.id}"></td><td><button class="btn del" data-del="extras:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No other items.</p>';
   const v=S.services;
-  $('#services').innerHTML=F('Site survey visits',num('services.survey',v.survey))+F('Engineering &amp; software setup (lots)',num('services.eng',v.eng,0.5))+F('Commissioning engineer-days',num('services.commDays',v.commDays,0.5))+F('Trips (travel &amp; stay)',num('services.travel',v.travel))+F('Training sessions',num('services.train',v.train))+F('AMC / support years',num('services.amcYears',v.amcYears))+F('Data SIM / internet years',num('services.simYears',v.simYears))+F('Domain renewal years',num('services.domainYears',v.domainYears||0))+'<div class="note">Node, meter and panel installation are switched on inside each group above.</div>';
+  $('#services').innerHTML=F('Site survey visits',num('services.survey',v.survey))+F('Complete software, dashboard &amp; SCADA (lots)',num('services.eng',v.eng,0.5))+F('Commissioning engineer-days',num('services.commDays',v.commDays,0.5))+F('Trips (travel &amp; stay)',num('services.travel',v.travel))+F('Training sessions',num('services.train',v.train))+F('AMC / support years',num('services.amcYears',v.amcYears))+F('Data SIM / internet years',num('services.simYears',v.simYears))+F('Domain renewal years',num('services.domainYears',v.domainYears||0))+'<div class="note">Node, meter and panel installation are switched on inside each group above.</div>';
   const c=S.com;
   $('#com').innerHTML=`<div class="f" style="grid-column:span 2"><label>Margin on cost</label><div class="mrg"><input type="range" min="0" max="40" step="0.5" data-p="com.margin" value="${c.margin}"><input type="number" min="0" max="100" step="0.5" data-p="com.margin" value="${c.margin}"> %</div></div>`+F('Contingency on materials (%)',num('com.contingency',c.contingency,0.5))+F('Packing &amp; forwarding (%)',num('com.pack',c.pack,0.5))+F('Freight (%)',num('com.freight',c.freight,0.5))+F('GST (%)',num('com.gst',c.gst,1))+F('Round total to (₹)',`<select data-p="com.round">${[1,100,1000,5000,10000].map(r=>`<option value="${r}" ${+c.round===r?'selected':''}>${r===1?'No rounding':'₹ '+r.toLocaleString('en-IN')}</option>`).join('')}</select>`)+F('Margin on services',chk('com.svcMargin',c.svcMargin,'Apply margin to services too'));
   recalc();
@@ -446,6 +453,7 @@ function bom(){
   return {raw:L,lines:[...M.values()]};
 }
 const SECS=['Rooftop nodes','Receiver node','Energy meters','Cabling','Other items','Services'];
+const SVC_LABEL={sv_node:'Installation, rooftop & receiver nodes',sv_meter:'Installation, energy meters',sv_survey:'Site survey',sv_eng:'Complete software, dashboard & SCADA',sv_comm:'Commissioning on site (days)',sv_travel:'Travel & stay (trips)',sv_train:'Customer training',sv_amc:'Annual maintenance (years)',sv_sim:'Data SIM / internet, yearly renewal',sv_domain:'Domain, yearly renewal'};
 function totals(){
   const {raw,lines}=bom(),c=S.com,m=(+c.margin||0)/100;
   let mat=0,svc=0;lines.forEach(l=>{const a=l.qty*l.rate;l.cost=a;if(l.sec==='Services')svc+=a;else mat+=a});
@@ -469,15 +477,21 @@ function recalc(){
   const nodes=S.nodes.reduce((a,g)=>a+(+g.qty||0),0),radios=S.nodes.reduce((a,g)=>a+(R(g.radio).none?0:+g.qty||0),0)+S.receivers.reduce((a,g)=>a+(R(g.radio).none?0:+g.qty||0),0),meters=S.meters.reduce((a,m)=>a+(+m.qty||0),0),recv=S.receivers.reduce((a,g)=>a+(+g.qty||0),0);
   $('#nodeCount').textContent=nodes+' rooftop nodes · '+radios+' radios in total';$('#meterCount').textContent=meters+' meters';
   const bar=SECS.map(s=>`<i style="width:${T.cost?T.bySec[s].cost/T.cost*100:0}%;background:${CAT_COLORS[s]}"></i>`).join('');
+  const MAT=SECS.filter(x=>x!=='Services');
+  const svcLines=T.lines.filter(l=>l.sec==='Services');
+  const lbl=l=>(SVC_LABEL[l.id]||l.desc)+(Math.abs(l.qty-1)>0.001?' × '+(+l.qty.toFixed(2)):'');
   $('#tot').innerHTML=`<h2 style="font-size:16px;color:var(--forest);margin-bottom:6px">Summary</h2>
    <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${esc(S.project.site||'Untitled project')}<br>${nodes} rooftop nodes · ${recv} receiver node · ${meters} meters</div>
    <div class="bar">${bar}</div><div class="legend">${SECS.map(s=>`<span style="--c:${CAT_COLORS[s]}">${s}</span>`).join('')}</div>
+   <div class="bh">Your cost</div>
    ${SECS.map(s=>`<div class="row"><span>${s}</span><b>${inr(T.bySec[s].cost)}</b></div>`).join('')}
-   <div class="row"><span>Contingency (${c.contingency||0} %)</span><b>${inr(T.cont)}</b></div>
+   <div class="row"><span>Contingency (${c.contingency||0} % of materials)</span><b>${inr(T.cont)}</b></div>
    <div class="row" style="border-bottom:2px solid var(--line)"><span><b>Total cost</b></span><b>${inr(T.cost)}</b></div>
-   <div class="row"><span>Margin</span><b>${c.margin} %</b></div>
-   <div class="row"><span>Selling price, materials</span><b>${inr(T.sellMat)}</b></div>
-   <div class="row"><span>Selling price, services</span><b>${inr(T.sellSvc)}</b></div>
+   <div class="bh">Quotation <small>margin ${c.margin} % included</small></div>
+   <div class="row hd"><span>Materials</span><b>${inr(T.sellMat)}</b></div>
+   ${MAT.filter(x=>T.bySec[x].sell>0).map(x=>`<div class="ln"><span>${x}</span><span>${inr(T.bySec[x].sell)}</span></div>`).join('')}
+   <div class="row hd"><span>Services</span><b>${inr(T.sellSvc)}</b></div>
+   ${svcLines.map(l=>`<div class="ln"><span>${esc(lbl(l))}</span><span>${inr(l.sell)}</span></div>`).join('')||'<div class="ln"><span>None selected</span><span></span></div>'}
    ${T.pack?`<div class="row"><span>Packing &amp; forwarding (${c.pack} %)</span><b>${inr(T.pack)}</b></div>`:''}
    ${T.frt?`<div class="row"><span>Freight (${c.freight} %)</span><b>${inr(T.frt)}</b></div>`:''}
    <div class="row"><span><b>Total excl. GST</b></span><b>${inr(T.base)}</b></div>
@@ -518,7 +532,10 @@ function printDoc(internal,go=true){
 const KEY='nexioQuoteBuilder.v2';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,RATES,ORDER}))}catch(e){}}
 function migrate(){if(!S.receivers||!S.receivers.length){S.receivers=[receiverNode()]}delete S.panels;S.nodes=(S.nodes||[]).filter(g=>!/receiver/i.test(g.name||''));if(!S.nodes.length)S.nodes=[nodeGroup()];if(!S.cables)S.cables=[];if(!S.meters)S.meters=[meterGroup()];if(!S.extras)S.extras=[]}
-function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;migrate();RATES=d.RATES;ORDER=d.ORDER;DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});return true}}catch(e){}return false}
+function fixRates(){DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});
+  Object.values(RATES).forEach(r=>{r.name=String(r.name).replace(new RegExp('Veloni'+'cs\\s*','gi'),'')});
+  const e=RATES.sv_eng;if(e){e.name='Complete software, dashboard and SCADA';if([40000,45000,60000].includes(+e.rate))e.rate=350000}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;migrate();RATES=d.RATES;ORDER=d.ORDER;fixRates();return true}}catch(e){}return false}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
 
@@ -551,7 +568,7 @@ $('#bRvu').onclick=()=>{if(confirm('Load the RVU Campus example? Current project
 function syncM(){$('#sideM').value=$('#sideMn').value=S.com.margin}
 $('#bSave').onclick=()=>{download((S.project.ref||'quote')+'.json',JSON.stringify({S,RATES,ORDER},null,1),'application/json');toast('Saved file')};
 $('#bOpen').onclick=()=>$('#fOpen').click();
-$('#fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);S=d.S;migrate();if(d.RATES){RATES=d.RATES;ORDER=d.ORDER}renderBuild();syncM();toast('Opened '+f.name)}catch(err){alert('Not a valid project file')}});e.target.value=''};
+$('#fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);S=d.S;migrate();if(d.RATES){RATES=d.RATES;ORDER=d.ORDER;fixRates()}renderBuild();syncM();toast('Opened '+f.name)}catch(err){alert('Not a valid project file')}});e.target.value=''};
 $('#bCsv').onclick=()=>{const T=totals(),q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[['Section','Description','Unit','Qty','Cost rate','Cost','Sell rate','Amount']];T.lines.forEach(l=>rows.push([l.sec,l.desc,l.unit,+l.qty.toFixed(2),l.rate.toFixed(2),l.cost.toFixed(2),l.sellRate.toFixed(2),l.sell.toFixed(2)]));rows.push([],['Total cost','','','','',T.cost.toFixed(2)],['Total excl. GST','','','','','','',T.base.toFixed(2)],['GST','','','','','','',T.gst.toFixed(2)],['Total incl. GST','','','','','','',T.grandR.toFixed(2)]);download((S.project.ref||'quote')+'.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv');toast('CSV exported')};
 $('#bPrintC').onclick=()=>printDoc(false);
 $('#bPrintI').onclick=()=>printDoc(true);
