@@ -61,6 +61,12 @@ td input.r{text-align:right}
 .side{position:sticky;top:56px}
 .tot .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
 .tot .row b{font-family:"Space Grotesk"}
+.tot .bh{font:700 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.tot .bh small{font:500 11.5px Inter;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.tot .row.hd{border-bottom:none;padding-bottom:1px}
+.tot .row.hd span{font-weight:700;color:var(--forest)}
+.tot .ln{display:flex;justify-content:space-between;gap:10px;padding:1px 0 1px 12px;font-size:12.5px;color:var(--muted)}
+.tot .ln span:last-child{white-space:nowrap}
 .tot .grand{background:var(--forest);color:#fff;border-radius:10px;padding:12px 14px;margin-top:10px}
 .tot .grand .big{font-size:26px;color:var(--lime)}
 .tot .grand small{color:#cfe4c8}
@@ -304,18 +310,21 @@ const CAT_COLORS={'Wireless nodes':'#0f6a31','Energy meters':'#62a375','Control 
 let RATES={}, ORDER=[];
 function loadDefaultRates(){RATES={};ORDER=[];DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)})}
 const uid=()=>Math.random().toString(36).slice(2,8);
-function nodeGroup(o){return Object.assign({id:uid(),name:'Rooftop nodes',qty:7,ipc:'ipc_none',radio:'rad_phx',antenna:'ant_omni',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_s',canopy:true,mount:'mast_s',smps:'smps_30',mcb:'mcb_2p',mcbQty:1,gland:'gland_pg13',glandQty:4,termQty:10,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:20,rsCable:'c_485_2p',rsLen:15,earthLen:5,install:true},o||{})}
+function boxNote(g){const m=String(R(g.box).name).match(/(\d+)×(\d+)×(\d+)/);if(!m)return'';const w=Math.max(+m[1],+m[2]),h=Math.min(+m[1],+m[2]);const hasPlc=R(g.plc||'plc_none').rate>0,hasPc=R(g.ipc||'ipc_none').rate>0;
+  if(hasPlc&&hasPc&&!(w>=500&&h>=400))return`<div class="note">This box (${m[1]}×${m[2]} mm) is too small for a PLC and a fanless computer together with the power supply, breaker and terminals. Use 500×400 mm or bigger (600×400 recommended).</div>`;
+  if(hasPc&&!(w>=400&&h>=300))return`<div class="note">This box is too small for the fanless computer with its power supply. Use 400×300 mm or bigger.</div>`;return''}
+function nodeGroup(o){return Object.assign({id:uid(),name:'Rooftop nodes',qty:7,ipc:'ipc_none',plc:'plc_none',io:0,radio:'rad_phx',antenna:'ant_omni',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_s',canopy:true,mount:'mast_s',smps:'smps_30',mcb:'mcb_2p',mcbQty:1,gland:'gland_pg13',glandQty:4,termQty:10,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:20,rsCable:'c_485_2p',rsLen:15,earthLen:5,install:true},o||{})}
 function meterGroup(o){return Object.assign({id:uid(),name:'Grid meter',qty:1,model:'m_elite440',ct:'ct_none',rsCable:'c_485_1p',rsLen:30,ctCable:'c_none',ctLen:0,install:true},o||{})}
 function panel(o){return Object.assign({id:uid(),name:'Main control panel',qty:1,enc:'pe_86',plc:'plc_delta',io:1,router:'rt_rut956',ant4g:1,sw:'sw_5',ups:'ups_on1k',smps:'smps_120',incomer:'mcb_4p',mcbQty:6,spd:'spd_panel',fan:1,light:1,hmi:0,termQty:60,dinQty:4,ductM:6,gland:'gland_pg16',glandQty:12,lugs:2,labour:true,install:true},o||{})}
 function cableRun(o){return Object.assign({id:uid(),name:'Panel incomer',type:'c_3c25',len:30},o||{})}
 function extra(o){return Object.assign({id:uid(),name:'',unit:'no',qty:1,rate:0},o||{})}
 function blank(){return{project:{client:'',site:'',ref:'NX-Q-'+new Date().toISOString().slice(2,10).replace(/-/g,''),date:new Date().toISOString().slice(0,10),preparedBy:'',validity:30,notes:''},
-  nodes:[nodeGroup({name:'Rooftop nodes'}),nodeGroup({name:'Receiver (at panel)',qty:1,ipc:'ipc_n100',smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})],
+  nodes:[nodeGroup({name:'Rooftop nodes'}),nodeGroup({name:'Receiver (at panel)',qty:1,ipc:'ipc_n100',box:'box_xl',smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})],
   meters:[meterGroup()],panels:[panel()],cables:[cableRun()],extras:[],
   services:{survey:1,eng:1,commDays:3,travel:2,train:1,amcYears:0,simYears:1,domainYears:1},
   com:{margin:12,pack:2,freight:0,contingency:5,gst:18,round:1000,svcMargin:true}}}
 function rvu(){const s=blank();s.project.client='Nexio Energy Pvt. Ltd.';s.project.site='RVU Campus: 910 kWac new + 500 kWp existing';
-  s.nodes=[nodeGroup({name:'Rooftop nodes (Tx-1 … Tx-16)',qty:16}),nodeGroup({name:'Receiver gateway (at panel)',qty:1,ipc:'ipc_n100',smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})];
+  s.nodes=[nodeGroup({name:'Rooftop nodes (Tx-1 … Tx-16)',qty:16}),nodeGroup({name:'Receiver gateway (at panel)',qty:1,ipc:'ipc_n100',box:'box_xl',smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})];
   s.meters=[meterGroup({name:'Grid meter (2500 A incomer)',qty:1}),meterGroup({name:'DG meters (2 × 650 kVA)',qty:2})];
   return s}
 let S;
@@ -347,10 +356,15 @@ function renderBuild(){
     ${F('RF cable per node (m)',num(P+'rfLen',g.rfLen,0.5))}
     ${rad.builtin?'<div class="note">This radio has a built-in antenna: antenna, RF cable, RF connectors and the RF arrestor are not counted.</div>':''}
     ${!rad.fast&&!rad.none?'<div class="note">865 MHz LoRa radios are too slow to carry automatic power-control commands. Use them for monitoring-only sites.</div>':''}
+    <div class="group-lbl">PLC &amp; fanless computer (receiver only)</div>
+    ${F('PLC',`<select data-p="${P}plc">${ORDER.filter(id=>RATES[id].cat==='PLC'&&id!=='io_di').map(id=>`<option value="${id}" ${id===(g.plc||'plc_none')?'selected':''}>${esc(RATES[id].name)}${RATES[id].rate?' · '+inr(RATES[id].rate):''}</option>`).join('')}</select>`)}
+    ${F('Extra DI/DO modules',num(P+'io',g.io||0))}
+    ${F('Fanless computer',sel(P+'ipc','Computer',g.ipc||'ipc_none'))}
+    <div class="note">Use this block on the receiver group when the PLC and the computer sit in the receiver box. Leave both as "No ..." on rooftop nodes. The control panel section below has its own PLC.</div>
     <div class="group-lbl">Enclosure &amp; power</div>
-    ${F('Enclosure',sel(P+'box','Enclosure',g.box))}
+    ${F('Enclosure (big enough for PLC + computer + power)',sel(P+'box','Enclosure',g.box))}
+    ${boxNote(g)}
     ${F('Mounting',sel(P+'mount','Mounting',g.mount)+'')}
-    ${F('Fanless computer (receiver only)',sel(P+'ipc','Computer',g.ipc||'ipc_none'))}
     ${F('SMPS',sel(P+'smps','Power',g.smps))}
     ${F('MCB',sel(P+'mcb','Switchgear',g.mcb))}
     ${F('MCB qty',num(P+'mcbQty',g.mcbQty))}
@@ -417,7 +431,7 @@ function bom(){
     if(!rad.builtin&&!rad.none){add('Wireless nodes',G,g.antenna,q);add('Wireless nodes',G,'rf_cable',q*(+g.rfLen||0));if(g.rfConn)add('Wireless nodes',G,'rf_conn',q);if(g.rfSpd)add('Wireless nodes',G,'spd_rf',q)}
     if(g.spd485)add('Wireless nodes',G,'spd_485',q);if(g.acSpd)add('Wireless nodes',G,'spd_ac',q);
     add('Wireless nodes',G,g.box,q);if(g.canopy)add('Wireless nodes',G,'canopy',q);add('Wireless nodes',G,g.mount,q);
-    add('Wireless nodes',G,g.ipc,q);add('Wireless nodes',G,g.smps,q);add('Wireless nodes',G,g.mcb,q*(+g.mcbQty||0));
+    add('Wireless nodes',G,g.ipc,q);add('Wireless nodes',G,g.plc,q);add('Wireless nodes',G,'io_di',q*(+g.io||0));add('Wireless nodes',G,g.smps,q);add('Wireless nodes',G,g.mcb,q*(+g.mcbQty||0));
     add('Wireless nodes',G,g.gland,q*(+g.glandQty||0));add('Wireless nodes',G,'term',q*(+g.termQty||0));add('Wireless nodes',G,'din',q*(+g.dinQty||0));add('Wireless nodes',G,'lugs',q*(+g.lugs||0));
     add('Cabling',G,g.pwrCable,q*(+g.pwrLen||0));add('Cabling',G,g.rsCable,q*(+g.rsLen||0));add('Cabling',G,'c_earth',q*(+g.earthLen||0));
     if(g.install)add('Services',G,'sv_node',q);
@@ -438,6 +452,7 @@ function bom(){
   return {raw:L,lines:[...M.values()]};
 }
 const SECS=['Wireless nodes','Energy meters','Control panel','Cabling','Other items','Services'];
+const SVC_LABEL={sv_node:'Installation, wireless nodes',sv_meter:'Installation, energy meters',sv_panel:'Control panel installation',sv_survey:'Site survey',sv_eng:'Engineering, PLC programming & software',sv_comm:'Commissioning on site (days)',sv_travel:'Travel & stay (trips)',sv_train:'Customer training',sv_amc:'Annual maintenance (years)',sv_sim:'Backup data SIM recharge (yearly)',sv_domain:'Domain renewal (yearly)'};
 function totals(){
   const {raw,lines}=bom(),c=S.com,m=(+c.margin||0)/100;
   let mat=0,svc=0;lines.forEach(l=>{const a=l.qty*l.rate;l.cost=a;if(l.sec==='Services')svc+=a;else mat+=a});
@@ -461,21 +476,26 @@ function recalc(){
   const nodes=S.nodes.reduce((a,g)=>a+(+g.qty||0),0),radios=S.nodes.reduce((a,g)=>a+(R(g.radio).none?0:+g.qty||0),0),meters=S.meters.reduce((a,m)=>a+(+m.qty||0),0);
   $('#nodeCount').textContent=nodes+' nodes · '+radios+' radios';$('#meterCount').textContent=meters+' meters';
   const bar=SECS.map(s=>`<i style="width:${T.cost?T.bySec[s].cost/T.cost*100:0}%;background:${CAT_COLORS[s]}"></i>`).join('');
+  const MAT=SECS.filter(x=>x!=='Services'),svcLines=T.lines.filter(l=>l.sec==='Services');
+  const lbl=l=>(SVC_LABEL[l.id]||l.desc)+(Math.abs(l.qty-1)>0.001?' × '+(+l.qty.toFixed(2)):'');
   $('#tot').innerHTML=`<h2 style="font-size:16px;color:var(--forest);margin-bottom:6px">Summary</h2>
    <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${esc(S.project.site||'Untitled project')}<br>${nodes} nodes · ${meters} meters · ${S.panels.reduce((a,p)=>a+(+p.qty||0),0)} panel(s)</div>
    <div class="bar">${bar}</div><div class="legend">${SECS.map(s=>`<span style="--c:${CAT_COLORS[s]}">${s}</span>`).join('')}</div>
+   <div class="bh">Your cost</div>
    ${SECS.map(s=>`<div class="row"><span>${s}</span><b>${inr(T.bySec[s].cost)}</b></div>`).join('')}
-   <div class="row"><span>Contingency (${c.contingency||0} %)</span><b>${inr(T.cont)}</b></div>
+   <div class="row"><span>Contingency (${c.contingency||0} % of materials)</span><b>${inr(T.cont)}</b></div>
    <div class="row" style="border-bottom:2px solid var(--line)"><span><b>Total cost</b></span><b>${inr(T.cost)}</b></div>
-   <div class="row"><span>Margin</span><b>${c.margin} %</b></div>
-   <div class="row"><span>Selling price, materials</span><b>${inr(T.sellMat)}</b></div>
-   <div class="row"><span>Selling price, services</span><b>${inr(T.sellSvc)}</b></div>
+   <div class="bh">Quotation <small>margin ${c.margin} % included</small></div>
+   <div class="row hd"><span>Materials</span><b>${inr(T.sellMat)}</b></div>
+   ${MAT.filter(x=>T.bySec[x].sell>0).map(x=>`<div class="ln"><span>${x}</span><span>${inr(T.bySec[x].sell)}</span></div>`).join('')}
+   <div class="row hd"><span>Services</span><b>${inr(T.sellSvc)}</b></div>
+   ${svcLines.map(l=>`<div class="ln"><span>${esc(lbl(l))}</span><span>${inr(l.sell)}</span></div>`).join('')||'<div class="ln"><span>None selected</span><span></span></div>'}
    ${T.pack?`<div class="row"><span>Packing &amp; forwarding (${c.pack} %)</span><b>${inr(T.pack)}</b></div>`:''}
    ${T.frt?`<div class="row"><span>Freight (${c.freight} %)</span><b>${inr(T.frt)}</b></div>`:''}
    <div class="row"><span><b>Total excl. GST</b></span><b>${inr(T.base)}</b></div>
    <div class="row"><span>GST (${c.gst} %)</span><b>${inr(T.gst)}</b></div>
    <div class="grand"><small>Quotation total incl. GST${+c.round>1?' (rounded)':''}</small><div class="big">${inr(T.grandR)}</div><small>${lakh(T.grandR)} · gross profit ${inr(T.profit)} (${T.base?(T.profit/(T.base-T.pack-T.frt)*100).toFixed(1):0} % of selling price)</small></div>
-   <p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">Rates are estimates from the rate card. Confirm with supplier quotes before sending.</p>`;
+   <p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">Rates are estimates from the rate card. Confirm with supplier quotes before sending.`;
   renderBom(T);save();
 }
 function renderBom(T){
@@ -521,7 +541,7 @@ function printDoc(internal,go=true){
 /* ---------------- persistence ---------------- */
 const KEY='nexioQuoteBuilder.v1';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,RATES,ORDER}))}catch(e){}}
-function fixIpc(){(S.nodes||[]).forEach(g=>{if(g.ipc===undefined){const pan=(S.panels||[])[0];g.ipc=/receiver/i.test(g.name||'')?((pan&&pan.ipc)||'ipc_n100'):'ipc_none'}})}
+function fixIpc(){(S.nodes||[]).forEach(g=>{if(g.plc===undefined){g.plc='plc_none';g.io=0}if(g.ipc===undefined){const pan=(S.panels||[])[0];g.ipc=/receiver/i.test(g.name||'')?((pan&&pan.ipc)||'ipc_n100'):'ipc_none'}})}
 function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;fixIpc();RATES=d.RATES;ORDER=d.ORDER;Object.values(RATES).forEach(r=>{r.name=String(r.name).replace(new RegExp('Veloni'+'cs\\s*','gi'),'')});DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(id==='sv_sim'&&RATES[id])RATES[id].name=name;if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});return true}}catch(e){}return false}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
@@ -531,10 +551,10 @@ document.addEventListener('input',e=>{
   const p=e.target.dataset.p,r=e.target.dataset.r;
   if(p){let v=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'||e.target.type==='range'?parseFloat(e.target.value)||0:e.target.value;if(p==='com.round')v=+v;setP(p,v);
     document.querySelectorAll(`[data-p="${p}"]`).forEach(o=>{if(o!==e.target&&o.type!=='checkbox')o.value=v});
-    if(e.target.tagName==='SELECT'&&/radio$/.test(p))renderBuild();else recalc()}
+    if(e.target.tagName==='SELECT'&&/(radio|box|plc|ipc)$/.test(p))renderBuild();else recalc()}
   if(r){const [id,k]=r.split(':');RATES[id][k]=k==='rate'?parseFloat(e.target.value)||0:e.target.value;recalc()}
 });
-document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.p){const p=e.target.dataset.p;setP(p,p==='com.round'?+e.target.value:e.target.value);/radio$/.test(p)?renderBuild():recalc()}if(e.target.dataset.r)renderBuild()});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.p){const p=e.target.dataset.p;setP(p,p==='com.round'?+e.target.value:e.target.value);/(radio|box|plc|ipc)$/.test(p)?renderBuild():recalc()}if(e.target.dataset.r)renderBuild()});
 document.addEventListener('click',e=>{
   const d=e.target.dataset;
   if(d.del){const [k,i]=d.del.split(':');S[k].splice(+i,1);renderBuild()}
