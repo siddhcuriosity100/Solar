@@ -199,9 +199,9 @@ td input.r{text-align:right}
 const DEFAULT_RATES = [
  // cat, id, name, unit, rate, extra
  ['Radio','rad_phx','Phoenix Contact RAD-2400-IFS (2.4 GHz, star / mesh)','no',58500,{fast:1}],
- ['Radio','rad_vl230','Velonics Air485 RL230 (865 MHz LoRa, pole mount, built-in antenna)','no',4500,{builtin:1}],
- ['Radio','rad_vl130','Velonics Air485 RL130 (865 MHz LoRa, DIN rail)','no',2900,{}],
- ['Radio','rad_vgw600','Velonics GW600 gateway (4G + LoRa, receiver side)','no',12500,{}],
+ ['Radio','rad_vl230','Air485 RL230 (865 MHz LoRa, pole mount, built-in antenna)','no',4500,{builtin:1}],
+ ['Radio','rad_vl130','Air485 RL130 (865 MHz LoRa, DIN rail)','no',2900,{}],
+ ['Radio','rad_vgw600','GW600 gateway (4G + LoRa, receiver side)','no',12500,{}],
  ['Radio','rad_none','No radio (wired RS485 only)','no',0,{none:1}],
  ['Antenna','ant_omni','2.4 GHz outdoor omni antenna','no',1500],
  ['Antenna','ant_dir','2.4 GHz directional panel antenna','no',2500],
@@ -502,7 +502,7 @@ function printDoc(internal,go=true){
 /* ---------------- persistence ---------------- */
 const KEY='nexioQuoteBuilder.v1';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,RATES,ORDER}))}catch(e){}}
-function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;RATES=d.RATES;ORDER=d.ORDER;DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});return true}}catch(e){}return false}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;RATES=d.RATES;ORDER=d.ORDER;Object.values(RATES).forEach(r=>{r.name=String(r.name).replace(new RegExp('Veloni'+'cs\\s*','gi'),'')});DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});return true}}catch(e){}return false}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
 
