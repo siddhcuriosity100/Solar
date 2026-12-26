@@ -227,6 +227,11 @@ const DEFAULT_RATES = [
  ['Enclosure','box_m','IP65 ABS box 400×300×200','no',2200],
  ['Enclosure','box_pc','IP66 polycarbonate box 300×250×160','no',1800],
  ['Enclosure','box_ss','IP66 stainless steel box 300×300×200','no',4500],
+ ['Enclosure','box_l','IP65 MS powder-coated wall box 500×400×200 (PLC + fanless PC)','no',4000],
+ ['Enclosure','box_xl','IP65 MS powder-coated wall box 600×400×200 (PLC + fanless PC + extras)','no',5500],
+ ['Enclosure','box_xxl','IP65 MS powder-coated wall box 600×500×250','no',7000],
+ ['Enclosure','box_3','IP65 MS powder-coated wall box 800×600×250','no',10500],
+ ['Enclosure','box_ss_l','IP66 stainless steel wall box 600×400×200 (outdoor / coastal)','no',16000],
  ['Enclosure','box_none','No box (unit is weatherproof)','no',0],
  ['Enclosure','canopy','Sun canopy / rain hood','no',1500],
  ['Mounting','mast_none','No mounting kit (box fixed directly)','set',0],
@@ -308,7 +313,10 @@ const uid=()=>Math.random().toString(36).slice(2,8);
 // Rooftop (end) node = the radio product + its antenna + one junction box. Everything else is OFF by default and can be added with the dropdowns.
 function nodeGroup(o){return Object.assign({id:uid(),name:'Rooftop nodes',qty:7,radio:'rad_phx',antenna:'ant_omni',rfLen:0,rfConn:false,rfSpd:false,spd485:false,acSpd:false,box:'box_s',canopy:false,mount:'mast_none',smps:'smps_none',mcb:'mcb_none',mcbQty:0,gland:'gland_pg13',glandQty:3,termQty:6,dinQty:0,lugs:1,pwrCable:'c_none',pwrLen:0,rsCable:'c_485_2p',rsLen:0,earthLen:0,install:true},o||{})}
 // Receiver node = the main unit: radio + its antenna/mast + fanless computer (moved here from the old control panel) + junction box. No control panel.
-function receiverNode(o){return Object.assign({id:uid(),name:'Receiver node (main unit)',qty:1,radio:'rad_phx',antenna:'ant_omni',mount:'mast_l',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_m',smps:'smps_60',mcb:'mcb_2p',mcbQty:1,ipc:'ipc_n100',usb:'usb485',usbQty:2,plc:'plc_none',io:0,router:'rt_none',ant4g:0,sw:'sw_none',ups:'ups_none',gland:'gland_pg16',glandQty:6,termQty:12,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:10,install:true},o||{})}
+function boxNote(c){const m=String(R(c.box).name).match(/(\d+)×(\d+)×(\d+)/);if(!m)return'';const w=Math.max(+m[1],+m[2]),h=Math.min(+m[1],+m[2]);const hasPlc=R(c.plc).rate>0,hasPc=R(c.ipc).rate>0;
+  if(hasPlc&&hasPc&&!(w>=500&&h>=400))return`<div class="note">This box (${m[1]}×${m[2]} mm) is too small for a PLC and a fanless computer together with the power supply, breaker and terminals. Use 500×400 mm or bigger (600×400 recommended).</div>`;
+  if(hasPc&&!(w>=400&&h>=300))return`<div class="note">This box is too small for the fanless computer with its power supply. Use 400×300 mm or bigger.</div>`;return''}
+function receiverNode(o){return Object.assign({id:uid(),name:'Receiver node (main unit)',qty:1,radio:'rad_phx',antenna:'ant_omni',mount:'mast_l',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_xl',smps:'smps_60',mcb:'mcb_2p',mcbQty:1,ipc:'ipc_n100',usb:'usb485',usbQty:2,plc:'plc_none',io:0,router:'rt_none',ant4g:0,sw:'sw_none',ups:'ups_none',gland:'gland_pg16',glandQty:6,termQty:12,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:10,install:true},o||{})}
 function meterGroup(o){return Object.assign({id:uid(),name:'Grid meter',qty:1,model:'m_elite440',ct:'ct_none',rsCable:'c_485_1p',rsLen:20,ctCable:'c_none',ctLen:0,install:true},o||{})}
 function cableRun(o){return Object.assign({id:uid(),name:'Incomer to receiver node',type:'c_3c25',len:15},o||{})}
 function extra(o){return Object.assign({id:uid(),name:'',unit:'no',qty:1,rate:0},o||{})}
@@ -395,7 +403,8 @@ function renderBuild(){
     ${F('Ethernet switch',sel(P+'sw','Switch',c.sw))}
     ${F('UPS (client scope in the proposal)',sel(P+'ups','UPS',c.ups))}
     <div class="group-lbl">Junction box &amp; power</div>
-    ${F('Enclosure',sel(P+'box','Enclosure',c.box))}
+    ${F('Enclosure (box for PLC, fanless PC, power)',sel(P+'box','Enclosure',c.box))}
+    ${boxNote(c)}
     ${F('SMPS 24 V',sel(P+'smps','Power',c.smps))}
     ${F('MCB',sel(P+'mcb','Switchgear',c.mcb))}
     ${F('MCB qty',num(P+'mcbQty',c.mcbQty))}
@@ -544,10 +553,10 @@ document.addEventListener('input',e=>{
   const p=e.target.dataset.p,r=e.target.dataset.r;
   if(p){let v=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'||e.target.type==='range'?parseFloat(e.target.value)||0:e.target.value;if(p==='com.round')v=+v;setP(p,v);
     document.querySelectorAll(`[data-p="${p}"]`).forEach(o=>{if(o!==e.target&&o.type!=='checkbox')o.value=v});
-    if(e.target.tagName==='SELECT'&&/radio$/.test(p))renderBuild();else recalc()}
+    if(e.target.tagName==='SELECT'&&/(radio|box|plc|ipc)$/.test(p))renderBuild();else recalc()}
   if(r){const [id,k]=r.split(':');RATES[id][k]=k==='rate'?parseFloat(e.target.value)||0:e.target.value;recalc()}
 });
-document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.p){const p=e.target.dataset.p;setP(p,p==='com.round'?+e.target.value:e.target.value);/radio$/.test(p)?renderBuild():recalc()}if(e.target.dataset.r)renderBuild()});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.p){const p=e.target.dataset.p;setP(p,p==='com.round'?+e.target.value:e.target.value);/(radio|box|plc|ipc)$/.test(p)?renderBuild():recalc()}if(e.target.dataset.r)renderBuild()});
 document.addEventListener('click',e=>{
   const d=e.target.dataset;
   if(d.del){const [k,i]=d.del.split(':');S[k].splice(+i,1);renderBuild()}
