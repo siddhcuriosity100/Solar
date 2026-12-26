@@ -8,21 +8,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--forest:#14361d;--green:#0f6a31;--leaf:#62a375;--lime:#b3e14d;--ink:#0b140d;--muted:#465047;--line:#d1dad2;--bg:#f4f7f3;--tint:#edf4ee;--tint2:#f2f8ea;--warn:#fff4e0;--red:#b3261e}
+:root{--forest:#0e2a57;--green:#1558b0;--leaf:#6b9fd8;--lime:#7cc4f5;--ink:#0a1220;--muted:#465264;--line:#d1d9e6;--bg:#f4f6fb;--tint:#eaf1fb;--tint2:#eef5fd;--warn:#fff4e0;--red:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0}
-header.top{background:linear-gradient(120deg,#14361d,#0f6a31 65%,#62a375);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--lime)}
+header.top{background:linear-gradient(120deg,#0e2a57,#1558b0 65%,#6b9fd8);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--lime)}
 header.top img{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px}
-header.top h1{font-size:20px}header.top small{color:#d6e9cf}
+header.top h1{font-size:20px}header.top small{color:#cfe0f5}
 header.top .sp{flex:1}
 .btn{border:1px solid var(--line);background:#fff;color:var(--forest);border-radius:7px;padding:6px 11px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.btn.pri{background:var(--lime);border-color:var(--lime);color:#13260a}
+.btn.pri{background:var(--lime);border-color:var(--lime);color:#0a1a33}
 .btn.dk{background:var(--forest);border-color:var(--forest);color:#fff}
 .btn.del{color:var(--red);border-color:#f1c7c3;padding:3px 8px}
 .btn.sm{padding:3px 8px;font-size:12px}
 header .btn{border-color:#ffffff55;background:#ffffff14;color:#fff}
-header .btn.pri{background:var(--lime);color:#13260a;border-color:var(--lime)}
+header .btn.pri{background:var(--lime);color:#0a1a33;border-color:var(--lime)}
 .tabs{display:flex;gap:4px;padding:8px 22px 0;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
 .tabs button{border:none;background:none;padding:9px 14px;font:600 13.5px Inter,sans-serif;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
 .tabs button.on{color:var(--forest);border-bottom-color:var(--lime)}
@@ -69,7 +69,7 @@ td input.r{text-align:right}
 .tot .ln span:last-child{white-space:nowrap}
 .tot .grand{background:var(--forest);color:#fff;border-radius:10px;padding:12px 14px;margin-top:10px}
 .tot .grand .big{font-size:26px;color:var(--lime)}
-.tot .grand small{color:#cfe4c8}
+.tot .grand small{color:#c4d8f2}
 .bar{height:8px;border-radius:4px;background:var(--tint);overflow:hidden;display:flex;margin:8px 0}
 .bar i{display:block;height:100%}
 .legend{font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
@@ -304,7 +304,7 @@ const DEFAULT_RATES = [
  ['Services','sv_sim','Backup data SIM recharge (yearly)','year',4500],
  ['Services','sv_domain','Domain (web address) renewal (yearly)','year',1500],
 ];
-const CAT_COLORS={'Wireless nodes':'#0f6a31','Energy meters':'#62a375','Control panel':'#14361d','Cabling':'#b3e14d','Other items':'#9bb59f','Services':'#d99a0b'};
+const CAT_COLORS={'Wireless nodes':'#1558b0','Energy meters':'#6b9fd8','Control panel':'#0e2a57','Cabling':'#7cc4f5','Other items':'#9bb0c9','Services':'#d99a0b'};
 
 /* ---------------- state ---------------- */
 let RATES={}, ORDER=[];
@@ -501,7 +501,7 @@ function recalc(){
 function renderBom(T){
   const sc=$('#showCost').checked;let h=`<thead><tr><th>#</th><th>Description</th><th>Unit</th><th class="n">Qty</th>${sc?'<th class="n">Cost rate</th><th class="n">Cost</th>':''}<th class="n">Sell rate</th><th class="n">Amount</th></tr></thead><tbody>`,n=0;
   SECS.forEach(s=>{const ls=T.lines.filter(l=>l.sec===s);if(!ls.length)return;h+=`<tr class="sec"><td colspan="${sc?8:6}">${s}</td></tr>`;
-    ls.forEach(l=>{n++;h+=`<tr><td>${n}</td><td>${esc(l.desc)}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${sc?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate)}</td><td class="n">${inr(l.sell)}</td></tr>`});
+    ls.forEach(l=>{n++;h+=`<tr><td>${n}</td><td>${esc(l.desc)}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${sc?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate*g)}</td><td class="n">${inr(l.sell*g)}</td></tr>`});
     h+=`<tr class="st"><td></td><td colspan="3">Subtotal: ${s}</td>${sc?`<td></td><td class="n">${inr(T.bySec[s].cost)}</td>`:''}<td></td><td class="n">${inr(T.bySec[s].sell)}</td></tr>`});
   $('#bomT').innerHTML=h+'</tbody>';
 }
@@ -519,21 +519,21 @@ function termsHtml(p){
   L.push("<b>Yearly renewals:</b> The domain (web address) and the backup data SIM recharge have to be renewed every year. The SIM is a backup link: if the campus internet goes down, it activates automatically and keeps the system online. The renewal amounts above cover the years listed.");
   if(!amc)L.push("<b>AMC:</b> Not included. It will be considered after approval of the project.");
   L.push("<b>Payment terms:</b> Materials: 100 % payment before dispatch. Software, dashboard and SCADA: 50 % advance and the remaining 50 % after deployment. Other services: as agreed in the purchase order.");
-  L.push("Prices in INR. Quotation valid for "+esc(p.validity)+" days from the date above.");
+  L.push("Prices in INR, all-inclusive. Quotation valid for "+esc(p.validity)+" days from the date above.");
   L.push("Final prices depend on the site survey and supplier confirmation.");
   L.push("Unless listed above, excludes civil work, cable trenching, CT/PT supply, the campus internet connection and items in the client's scope.");
   return L.map(x=>"<li>"+x+"</li>").join("");
 }
 function printDoc(internal,go=true){
-  const T=totals(),p=S.project,c=S.com;let rows='',n=0;
+  const T=totals(),p=S.project,c=S.com;let rows='',n=0;const g=internal?1:1+(+c.gst||0)/100;
   SECS.forEach(s=>{const ls=T.lines.filter(l=>l.sec===s);if(!ls.length)return;rows+=`<tr class="sec"><td colspan="${internal?8:6}"><b>${s}</b></td></tr>`;
-    ls.forEach(l=>{n++;rows+=`<tr><td>${n}</td><td>${esc(l.desc.replace(/\s*\[V[^\]]*\]/,''))}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${internal?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate)}</td><td class="n">${inr(l.sell)}</td></tr>`});
-    rows+=`<tr class="st"><td></td><td colspan="${internal?6:4}" style="text-align:right">Subtotal: ${s}</td><td class="n"><b>${inr(T.bySec[s].sell)}</b></td></tr>`});
+    ls.forEach(l=>{n++;rows+=`<tr><td>${n}</td><td>${esc(l.desc.replace(/\s*\[V[^\]]*\]/,''))}</td><td>${esc(l.unit)}</td><td class="n">${+l.qty.toFixed(2)}</td>${internal?`<td class="n">${inr(l.rate)}</td><td class="n">${inr(l.cost)}</td>`:''}<td class="n">${inr(l.sellRate*g)}</td><td class="n">${inr(l.sell*g)}</td></tr>`});
+    rows+=`<tr class="st"><td></td><td colspan="${internal?6:4}" style="text-align:right">Subtotal: ${s}</td><td class="n"><b>${inr(T.bySec[s].sell*g)}</b></td></tr>`});
   $('#printArea').innerHTML=`<div class="qhd"><img src="${document.querySelector('header.top img').src}" alt=""><div><h1>${internal?'Internal cost sheet':'Quotation'}</h1><div style="color:var(--muted);font-size:9.5pt">Nexio Energy · Solar monitoring &amp; control</div></div><div class="sp"></div><div class="ref">Ref: <b>${esc(p.ref)}</b><br>Date: ${esc(p.date)}<br>Valid for ${esc(p.validity)} days</div></div>
   ${internal?`<div class="internal"><b>INTERNAL. Do not send.</b> Total cost ${inr(T.cost)} · margin ${c.margin} % · contingency ${c.contingency} % · gross profit ${inr(T.profit)}</div>`:''}
   <div class="qmeta"><div><b>Client:</b> ${esc(p.client||'–')}</div><div><b>Prepared by:</b> ${esc(p.preparedBy||'–')}</div><div style="grid-column:1/-1"><b>Site / project:</b> ${esc(p.site||'–')}</div></div>
   <table><thead><tr><th>#</th><th>Description</th><th>Unit</th><th class="n">Qty</th>${internal?'<th class="n">Cost rate</th><th class="n">Cost</th>':''}<th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-  <table class="qtot"><tr><td>Materials</td><td class="n">${inr(T.sellMat)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt)}</td></tr>`:''}<tr><td><b>Total excl. GST</b></td><td class="n"><b>${inr(T.base)}</b></td></tr><tr><td>GST (${c.gst} %)</td><td class="n">${inr(T.gst)}</td></tr><tr class="g"><td>Total incl. GST</td><td class="n">${inr(T.grandR)}</td></tr></table>
+  <table class="qtot">${internal?`<tr><td>Materials</td><td class="n">${inr(T.sellMat)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt)}</td></tr>`:''}<tr><td><b>Total excl. GST</b></td><td class="n"><b>${inr(T.base)}</b></td></tr><tr><td>GST (${c.gst} %)</td><td class="n">${inr(T.gst)}</td></tr><tr class="g"><td>Total incl. GST</td><td class="n">${inr(T.grandR)}</td></tr>`:`<tr><td>Materials</td><td class="n">${inr(T.sellMat*g)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc*g)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack*g)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt*g)}</td></tr>`:''}${Math.abs(T.grandR-T.grand)>=1?`<tr><td>Rounding</td><td class="n">${inr(T.grandR-T.grand)}</td></tr>`:''}<tr class="g"><td>Total</td><td class="n">${inr(T.grandR)}</td></tr>`}</table>
   <div class="qterms"><h3>Notes</h3><ol>${termsHtml(p)}</ol></div>`;
   if(go)setTimeout(()=>window.print(),60);
 }
