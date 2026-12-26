@@ -295,7 +295,8 @@ const DEFAULT_RATES = [
  ['Services','sv_travel','Travel, lodging and boarding (per trip)','trip',12000],
  ['Services','sv_train','Customer training','session',8000],
  ['Services','sv_amc','Annual maintenance / support (per year)','year',40000],
- ['Services','sv_sim','IoT data SIM (per year)','year',4500],
+ ['Services','sv_sim','Backup data SIM recharge (yearly)','year',4500],
+ ['Services','sv_domain','Domain (web address) renewal (yearly)','year',1500],
 ];
 const CAT_COLORS={'Wireless nodes':'#0f6a31','Energy meters':'#62a375','Control panel':'#14361d','Cabling':'#b3e14d','Other items':'#9bb59f','Services':'#d99a0b'};
 
@@ -303,18 +304,18 @@ const CAT_COLORS={'Wireless nodes':'#0f6a31','Energy meters':'#62a375','Control 
 let RATES={}, ORDER=[];
 function loadDefaultRates(){RATES={};ORDER=[];DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)})}
 const uid=()=>Math.random().toString(36).slice(2,8);
-function nodeGroup(o){return Object.assign({id:uid(),name:'Rooftop nodes',qty:7,radio:'rad_phx',antenna:'ant_omni',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_s',canopy:true,mount:'mast_s',smps:'smps_30',mcb:'mcb_2p',mcbQty:1,gland:'gland_pg13',glandQty:4,termQty:10,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:20,rsCable:'c_485_2p',rsLen:15,earthLen:5,install:true},o||{})}
+function nodeGroup(o){return Object.assign({id:uid(),name:'Rooftop nodes',qty:7,ipc:'ipc_none',radio:'rad_phx',antenna:'ant_omni',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_s',canopy:true,mount:'mast_s',smps:'smps_30',mcb:'mcb_2p',mcbQty:1,gland:'gland_pg13',glandQty:4,termQty:10,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:20,rsCable:'c_485_2p',rsLen:15,earthLen:5,install:true},o||{})}
 function meterGroup(o){return Object.assign({id:uid(),name:'Grid meter',qty:1,model:'m_elite440',ct:'ct_none',rsCable:'c_485_1p',rsLen:30,ctCable:'c_none',ctLen:0,install:true},o||{})}
-function panel(o){return Object.assign({id:uid(),name:'Main control panel',qty:1,enc:'pe_86',plc:'plc_delta',io:1,ipc:'ipc_n100',router:'rt_rut956',ant4g:1,sw:'sw_5',ups:'ups_on1k',smps:'smps_120',incomer:'mcb_4p',mcbQty:6,spd:'spd_panel',fan:1,light:1,hmi:0,termQty:60,dinQty:4,ductM:6,gland:'gland_pg16',glandQty:12,lugs:2,labour:true,install:true},o||{})}
+function panel(o){return Object.assign({id:uid(),name:'Main control panel',qty:1,enc:'pe_86',plc:'plc_delta',io:1,router:'rt_rut956',ant4g:1,sw:'sw_5',ups:'ups_on1k',smps:'smps_120',incomer:'mcb_4p',mcbQty:6,spd:'spd_panel',fan:1,light:1,hmi:0,termQty:60,dinQty:4,ductM:6,gland:'gland_pg16',glandQty:12,lugs:2,labour:true,install:true},o||{})}
 function cableRun(o){return Object.assign({id:uid(),name:'Panel incomer',type:'c_3c25',len:30},o||{})}
 function extra(o){return Object.assign({id:uid(),name:'',unit:'no',qty:1,rate:0},o||{})}
 function blank(){return{project:{client:'',site:'',ref:'NX-Q-'+new Date().toISOString().slice(2,10).replace(/-/g,''),date:new Date().toISOString().slice(0,10),preparedBy:'',validity:30,notes:''},
-  nodes:[nodeGroup({name:'Rooftop nodes'}),nodeGroup({name:'Receiver (at panel)',qty:1,smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})],
+  nodes:[nodeGroup({name:'Rooftop nodes'}),nodeGroup({name:'Receiver (at panel)',qty:1,ipc:'ipc_n100',smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})],
   meters:[meterGroup()],panels:[panel()],cables:[cableRun()],extras:[],
-  services:{survey:1,eng:1,commDays:3,travel:2,train:1,amcYears:0,simYears:1},
+  services:{survey:1,eng:1,commDays:3,travel:2,train:1,amcYears:0,simYears:1,domainYears:1},
   com:{margin:12,pack:2,freight:0,contingency:5,gst:18,round:1000,svcMargin:true}}}
 function rvu(){const s=blank();s.project.client='Nexio Energy Pvt. Ltd.';s.project.site='RVU Campus: 910 kWac new + 500 kWp existing';
-  s.nodes=[nodeGroup({name:'Rooftop nodes (Tx-1 … Tx-16)',qty:16}),nodeGroup({name:'Receiver gateway (at panel)',qty:1,smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})];
+  s.nodes=[nodeGroup({name:'Rooftop nodes (Tx-1 … Tx-16)',qty:16}),nodeGroup({name:'Receiver gateway (at panel)',qty:1,ipc:'ipc_n100',smps:'smps_none',mcb:'mcb_none',mcbQty:0,pwrCable:'c_none',pwrLen:0,rsLen:30,mount:'mast_l',canopy:false})];
   s.meters=[meterGroup({name:'Grid meter (2500 A incomer)',qty:1}),meterGroup({name:'DG meters (2 × 650 kVA)',qty:2})];
   return s}
 let S;
@@ -349,6 +350,7 @@ function renderBuild(){
     <div class="group-lbl">Enclosure &amp; power</div>
     ${F('Enclosure',sel(P+'box','Enclosure',g.box))}
     ${F('Mounting',sel(P+'mount','Mounting',g.mount)+'')}
+    ${F('Fanless computer (receiver only)',sel(P+'ipc','Computer',g.ipc||'ipc_none'))}
     ${F('SMPS',sel(P+'smps','Power',g.smps))}
     ${F('MCB',sel(P+'mcb','Switchgear',g.mcb))}
     ${F('MCB qty',num(P+'mcbQty',g.mcbQty))}
@@ -376,7 +378,6 @@ function renderBuild(){
     <div class="group-lbl">Control &amp; computing</div>
     ${F('PLC',`<select data-p="${P}plc">${ORDER.filter(id=>RATES[id].cat==='PLC'&&id!=='io_di').map(id=>`<option value="${id}" ${id===c.plc?'selected':''}>${esc(RATES[id].name)}${RATES[id].rate?' · '+inr(RATES[id].rate):''}</option>`).join('')}</select>`)}
     ${F('Extra DI/DO modules',num(P+'io',c.io))}
-    ${F('Industrial PC',sel(P+'ipc','Computer',c.ipc))}
     ${F('HMI touch panel qty',num(P+'hmi',c.hmi))}
     <div class="group-lbl">Network &amp; power</div>
     ${F('4G router',sel(P+'router','Network',c.router).replace(/<option value="(sw_|ant_4g)[^<]*<\/option>/g,''))}
@@ -401,7 +402,7 @@ function renderBuild(){
   $('#cables').innerHTML=S.cables.length?`<table><thead><tr><th>Run</th><th>Cable</th><th class="n">Length (m)</th><th class="n">Cost</th><th></th></tr></thead><tbody>${S.cables.map((c,i)=>`<tr><td><input data-p="cables.${i}.name" value="${esc(c.name)}"></td><td><select data-p="cables.${i}.type" style="width:100%;font:13px Inter;padding:4px">${opts('Cable',c.type)}</select></td><td style="width:110px"><input class="r" type="number" data-p="cables.${i}.len" value="${c.len}"></td><td class="n" data-cost="cable:${c.id}"></td><td><button class="btn del" data-del="cables:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No bulk cable runs.</p>';
   $('#extras').innerHTML=S.extras.length?`<table><thead><tr><th>Description</th><th style="width:80px">Unit</th><th class="n" style="width:90px">Qty</th><th class="n" style="width:120px">Cost rate (₹)</th><th class="n">Cost</th><th></th></tr></thead><tbody>${S.extras.map((x,i)=>`<tr><td><input data-p="extras.${i}.name" value="${esc(x.name)}" placeholder="Item description"></td><td><input data-p="extras.${i}.unit" value="${esc(x.unit)}"></td><td><input class="r" type="number" data-p="extras.${i}.qty" value="${x.qty}"></td><td><input class="r" type="number" data-p="extras.${i}.rate" value="${x.rate}"></td><td class="n" data-cost="extra:${x.id}"></td><td><button class="btn del" data-del="extras:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No other items.</p>';
   const v=S.services;
-  $('#services').innerHTML=F('Site survey visits',num('services.survey',v.survey))+F('Engineering &amp; software setup (lots)',num('services.eng',v.eng,0.5))+F('Commissioning engineer-days',num('services.commDays',v.commDays,0.5))+F('Trips (travel &amp; stay)',num('services.travel',v.travel))+F('Training sessions',num('services.train',v.train))+F('AMC / support years',num('services.amcYears',v.amcYears))+F('Data SIM years',num('services.simYears',v.simYears))+'<div class="note">Node, meter and panel installation are switched on inside each group above.</div>';
+  $('#services').innerHTML=F('Site survey visits',num('services.survey',v.survey))+F('Engineering &amp; software setup (lots)',num('services.eng',v.eng,0.5))+F('Commissioning engineer-days',num('services.commDays',v.commDays,0.5))+F('Trips (travel &amp; stay)',num('services.travel',v.travel))+F('Training sessions',num('services.train',v.train))+F('AMC (years) - not included by default',num('services.amcYears',v.amcYears))+F('Backup SIM recharge (years)',num('services.simYears',v.simYears))+F('Domain renewal (years)',num('services.domainYears',v.domainYears||0))+'<div class="note">Node, meter and panel installation are switched on inside each group above.</div>';
   const c=S.com;
   $('#com').innerHTML=`<div class="f" style="grid-column:span 2"><label>Margin on cost</label><div class="mrg"><input type="range" min="0" max="40" step="0.5" data-p="com.margin" value="${c.margin}"><input type="number" min="0" max="100" step="0.5" data-p="com.margin" value="${c.margin}"> %</div></div>`+F('Contingency on materials (%)',num('com.contingency',c.contingency,0.5))+F('Packing &amp; forwarding (%)',num('com.pack',c.pack,0.5))+F('Freight (%)',num('com.freight',c.freight,0.5))+F('GST (%)',num('com.gst',c.gst,1))+F('Round total to (₹)',`<select data-p="com.round">${[1,100,1000,5000,10000].map(r=>`<option value="${r}" ${+c.round===r?'selected':''}>${r===1?'No rounding':'₹ '+r.toLocaleString('en-IN')}</option>`).join('')}</select>`)+F('Margin on services',chk('com.svcMargin',c.svcMargin,'Apply margin to services too'));
   recalc();
@@ -416,14 +417,14 @@ function bom(){
     if(!rad.builtin&&!rad.none){add('Wireless nodes',G,g.antenna,q);add('Wireless nodes',G,'rf_cable',q*(+g.rfLen||0));if(g.rfConn)add('Wireless nodes',G,'rf_conn',q);if(g.rfSpd)add('Wireless nodes',G,'spd_rf',q)}
     if(g.spd485)add('Wireless nodes',G,'spd_485',q);if(g.acSpd)add('Wireless nodes',G,'spd_ac',q);
     add('Wireless nodes',G,g.box,q);if(g.canopy)add('Wireless nodes',G,'canopy',q);add('Wireless nodes',G,g.mount,q);
-    add('Wireless nodes',G,g.smps,q);add('Wireless nodes',G,g.mcb,q*(+g.mcbQty||0));
+    add('Wireless nodes',G,g.ipc,q);add('Wireless nodes',G,g.smps,q);add('Wireless nodes',G,g.mcb,q*(+g.mcbQty||0));
     add('Wireless nodes',G,g.gland,q*(+g.glandQty||0));add('Wireless nodes',G,'term',q*(+g.termQty||0));add('Wireless nodes',G,'din',q*(+g.dinQty||0));add('Wireless nodes',G,'lugs',q*(+g.lugs||0));
     add('Cabling',G,g.pwrCable,q*(+g.pwrLen||0));add('Cabling',G,g.rsCable,q*(+g.rsLen||0));add('Cabling',G,'c_earth',q*(+g.earthLen||0));
     if(g.install)add('Services',G,'sv_node',q);
   });
   S.meters.forEach(m=>{const q=+m.qty||0,G='meter:'+m.id;if(!q)return;add('Energy meters',G,m.model,q);add('Energy meters',G,m.ct,q);add('Cabling',G,m.rsCable,q*(+m.rsLen||0));add('Cabling',G,m.ctCable,q*(+m.ctLen||0));if(m.install)add('Services',G,'sv_meter',q)});
   S.panels.forEach(c=>{const q=+c.qty||0,G='panel:'+c.id;if(!q)return;const S2='Control panel';
-    add(S2,G,c.enc,q);add(S2,G,c.plc,q);add(S2,G,'io_di',q*(+c.io||0));add(S2,G,c.ipc,q);add(S2,G,'hmi',q*(+c.hmi||0));
+    add(S2,G,c.enc,q);add(S2,G,c.plc,q);add(S2,G,'io_di',q*(+c.io||0));add(S2,G,'hmi',q*(+c.hmi||0));
     add(S2,G,c.router,q);add(S2,G,'ant_4g',q*(+c.ant4g||0));add(S2,G,c.sw,q);add(S2,G,c.ups,q);add(S2,G,c.smps,q);add(S2,G,c.incomer,q);add(S2,G,'mcb_2p',q*(+c.mcbQty||0));add(S2,G,c.spd,q);
     add(S2,G,'fan',q*(+c.fan||0));add(S2,G,'light',q*(+c.light||0));add(S2,G,'term',q*(+c.termQty||0));add(S2,G,'din',q*(+c.dinQty||0));add(S2,G,'duct',q*(+c.ductM||0));add(S2,G,c.gland,q*(+c.glandQty||0));add(S2,G,'lugs',q*(+c.lugs||0));
     if(c.labour){const lab=R(c.enc).labour||10000;addX(S2,G,'Panel assembly, wiring and factory test ('+R(c.enc).name.replace(/^MS panel IP54 |^Floor-standing panel /,'')+')','panel',q,lab)}
@@ -431,7 +432,7 @@ function bom(){
   });
   S.cables.forEach(c=>add('Cabling','cable:'+c.id,c.type,+c.len||0));
   S.extras.forEach(x=>{if(x.name||x.rate)addX('Other items','extra:'+x.id,x.name||'(unnamed item)',x.unit||'no',+x.qty||0,+x.rate||0)});
-  const v=S.services;add('Services','svc','sv_survey',+v.survey||0);add('Services','svc','sv_eng',+v.eng||0);add('Services','svc','sv_comm',+v.commDays||0);add('Services','svc','sv_travel',+v.travel||0);add('Services','svc','sv_train',+v.train||0);add('Services','svc','sv_amc',+v.amcYears||0);add('Services','svc','sv_sim',+v.simYears||0);
+  const v=S.services;add('Services','svc','sv_survey',+v.survey||0);add('Services','svc','sv_eng',+v.eng||0);add('Services','svc','sv_comm',+v.commDays||0);add('Services','svc','sv_travel',+v.travel||0);add('Services','svc','sv_train',+v.train||0);add('Services','svc','sv_amc',+v.amcYears||0);add('Services','svc','sv_sim',+v.simYears||0);add('Services','svc','sv_domain',+v.domainYears||0);
   // merge identical lines within a section
   const M=new Map();L.forEach(l=>{const k=l.sec+'|'+(l.id||l.desc)+'|'+l.rate;if(M.has(k))M.get(k).qty+=l.qty;else M.set(k,{...l,grps:[l.grp]});if(M.has(k)&&!M.get(k).grps.includes(l.grp))M.get(k).grps.push(l.grp)});
   return {raw:L,lines:[...M.values()]};
@@ -490,6 +491,19 @@ function renderRates(){
 }
 
 /* ---------------- print ---------------- */
+function termsHtml(p){
+  const amc=+((S.services&&S.services.amcYears)||0), panels=(S.panels||[]).reduce((a,x)=>a+(+x.qty||0),0), L=[];
+  if(p.notes)L.push(esc(p.notes));
+  L.push("<b>Warranty:</b> All devices supplied carry a one-year replacement warranty.");
+  if(!panels)L.push("<b>Control panels:</b> Not considered in this quotation. A control panel may be taken up later, once the complete scope and the multiple works are finalised, and would be done with the in-house control panel team so that no separate timeline has to be created for it.");
+  L.push("<b>Yearly renewals:</b> The domain (web address) and the backup data SIM recharge have to be renewed every year. The SIM is a backup link: if the campus internet goes down, it activates automatically and keeps the system online. The renewal amounts above cover the years listed.");
+  if(!amc)L.push("<b>AMC:</b> Not included. It will be considered after approval of the project.");
+  L.push("<b>Payment terms:</b> Materials: 100 % payment before dispatch. Software, dashboard and SCADA: 50 % advance and the remaining 50 % after deployment. Other services: as agreed in the purchase order.");
+  L.push("Prices in INR. Quotation valid for "+esc(p.validity)+" days from the date above.");
+  L.push("Final prices depend on the site survey and supplier confirmation.");
+  L.push("Unless listed above, excludes civil work, cable trenching, CT/PT supply, the campus internet connection and items in the client's scope.");
+  return L.map(x=>"<li>"+x+"</li>").join("");
+}
 function printDoc(internal,go=true){
   const T=totals(),p=S.project,c=S.com;let rows='',n=0;
   SECS.forEach(s=>{const ls=T.lines.filter(l=>l.sec===s);if(!ls.length)return;rows+=`<tr class="sec"><td colspan="${internal?8:6}"><b>${s}</b></td></tr>`;
@@ -500,14 +514,15 @@ function printDoc(internal,go=true){
   <div class="qmeta"><div><b>Client:</b> ${esc(p.client||'–')}</div><div><b>Prepared by:</b> ${esc(p.preparedBy||'–')}</div><div style="grid-column:1/-1"><b>Site / project:</b> ${esc(p.site||'–')}</div></div>
   <table><thead><tr><th>#</th><th>Description</th><th>Unit</th><th class="n">Qty</th>${internal?'<th class="n">Cost rate</th><th class="n">Cost</th>':''}<th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
   <table class="qtot"><tr><td>Materials</td><td class="n">${inr(T.sellMat)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt)}</td></tr>`:''}<tr><td><b>Total excl. GST</b></td><td class="n"><b>${inr(T.base)}</b></td></tr><tr><td>GST (${c.gst} %)</td><td class="n">${inr(T.gst)}</td></tr><tr class="g"><td>Total incl. GST</td><td class="n">${inr(T.grandR)}</td></tr></table>
-  <div class="qterms"><h3>Notes</h3><ol>${p.notes?`<li>${esc(p.notes)}</li>`:''}<li>Prices in INR. Quotation valid for ${esc(p.validity)} days from the date above.</li><li>Final prices depend on the site survey and supplier confirmation.</li><li>Unless listed above, excludes civil work, cable trenching, CT/PT supply, the internet connection and items in the client's scope.</li><li>Delivery and payment terms as agreed in the purchase order.</li></ol></div>`;
+  <div class="qterms"><h3>Notes</h3><ol>${termsHtml(p)}</ol></div>`;
   if(go)setTimeout(()=>window.print(),60);
 }
 
 /* ---------------- persistence ---------------- */
 const KEY='nexioQuoteBuilder.v1';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,RATES,ORDER}))}catch(e){}}
-function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;RATES=d.RATES;ORDER=d.ORDER;Object.values(RATES).forEach(r=>{r.name=String(r.name).replace(new RegExp('Veloni'+'cs\\s*','gi'),'')});DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});return true}}catch(e){}return false}
+function fixIpc(){(S.nodes||[]).forEach(g=>{if(g.ipc===undefined){const pan=(S.panels||[])[0];g.ipc=/receiver/i.test(g.name||'')?((pan&&pan.ipc)||'ipc_n100'):'ipc_none'}})}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;fixIpc();RATES=d.RATES;ORDER=d.ORDER;Object.values(RATES).forEach(r=>{r.name=String(r.name).replace(new RegExp('Veloni'+'cs\\s*','gi'),'')});DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(id==='sv_sim'&&RATES[id])RATES[id].name=name;if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});return true}}catch(e){}return false}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
 
@@ -540,7 +555,7 @@ $('#bRvu').onclick=()=>{if(confirm('Load the RVU Campus example? Current project
 function syncM(){$('#sideM').value=$('#sideMn').value=S.com.margin}
 $('#bSave').onclick=()=>{download((S.project.ref||'quote')+'.json',JSON.stringify({S,RATES,ORDER},null,1),'application/json');toast('Saved file')};
 $('#bOpen').onclick=()=>$('#fOpen').click();
-$('#fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);S=d.S;if(d.RATES){RATES=d.RATES;ORDER=d.ORDER}renderBuild();syncM();toast('Opened '+f.name)}catch(err){alert('Not a valid project file')}});e.target.value=''};
+$('#fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);S=d.S;fixIpc();if(d.RATES){RATES=d.RATES;ORDER=d.ORDER}renderBuild();syncM();toast('Opened '+f.name)}catch(err){alert('Not a valid project file')}});e.target.value=''};
 $('#bCsv').onclick=()=>{const T=totals(),q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[['Section','Description','Unit','Qty','Cost rate','Cost','Sell rate','Amount']];T.lines.forEach(l=>rows.push([l.sec,l.desc,l.unit,+l.qty.toFixed(2),l.rate.toFixed(2),l.cost.toFixed(2),l.sellRate.toFixed(2),l.sell.toFixed(2)]));rows.push([],['Total cost','','','','',T.cost.toFixed(2)],['Total excl. GST','','','','','','',T.base.toFixed(2)],['GST','','','','','','',T.gst.toFixed(2)],['Total incl. GST','','','','','','',T.grandR.toFixed(2)]);download((S.project.ref||'quote')+'.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv');toast('CSV exported')};
 $('#bPrintC').onclick=()=>printDoc(false);
 $('#bPrintI').onclick=()=>printDoc(true);
