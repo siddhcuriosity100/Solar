@@ -301,8 +301,8 @@ const DEFAULT_RATES = [
  ['Services','sv_travel','Travel, lodging and boarding (per trip)','trip',12000],
  ['Services','sv_train','Customer training','session',8000],
  ['Services','sv_amc','Annual maintenance / support (per year)','year',40000],
- ['Services','sv_sim','Data SIM / internet, yearly renewal','year',6000],
- ['Services','sv_domain','Web address (domain) and secure access, yearly renewal','year',1500],
+ ['Services','sv_sim','Backup data SIM recharge (yearly)','year',6000],
+ ['Services','sv_domain','Domain (web address) renewal (yearly)','year',1500],
 ];
 const CAT_COLORS={'Rooftop nodes':'#0f6a31','Receiver node':'#14361d','Energy meters':'#62a375','Cabling':'#b3e14d','Other items':'#9bb59f','Services':'#d99a0b'};
 
@@ -316,7 +316,7 @@ function nodeGroup(o){return Object.assign({id:uid(),name:'Rooftop nodes',qty:7,
 function boxNote(c){const m=String(R(c.box).name).match(/(\d+)×(\d+)×(\d+)/);if(!m)return'';const w=Math.max(+m[1],+m[2]),h=Math.min(+m[1],+m[2]);const hasPlc=R(c.plc).rate>0,hasPc=R(c.ipc).rate>0;
   if(hasPlc&&hasPc&&!(w>=500&&h>=400))return`<div class="note">This box (${m[1]}×${m[2]} mm) is too small for a PLC and a fanless computer together with the power supply, breaker and terminals. Use 500×400 mm or bigger (600×400 recommended).</div>`;
   if(hasPc&&!(w>=400&&h>=300))return`<div class="note">This box is too small for the fanless computer with its power supply. Use 400×300 mm or bigger.</div>`;return''}
-function receiverNode(o){return Object.assign({id:uid(),name:'Receiver node (main unit)',qty:1,radio:'rad_phx',antenna:'ant_omni',mount:'mast_l',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_xl',smps:'smps_60',mcb:'mcb_2p',mcbQty:1,ipc:'ipc_n100',usb:'usb485',usbQty:2,plc:'plc_none',io:0,router:'rt_none',ant4g:0,sw:'sw_none',ups:'ups_none',gland:'gland_pg16',glandQty:6,termQty:12,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:10,install:true},o||{})}
+function receiverNode(o){return Object.assign({id:uid(),name:'Receiver node (main unit)',qty:1,radio:'rad_phx',antenna:'ant_omni',mount:'mast_l',rfLen:5,rfConn:true,rfSpd:true,spd485:true,acSpd:false,box:'box_xl',smps:'smps_60',mcb:'mcb_2p',mcbQty:1,ipc:'ipc_n100',usb:'usb485',usbQty:2,plc:'plc_none',io:0,router:'rt_4g12',ant4g:0,sw:'sw_none',ups:'ups_none',gland:'gland_pg16',glandQty:6,termQty:12,dinQty:1,lugs:1,pwrCable:'c_3c15',pwrLen:10,install:true},o||{})}
 function meterGroup(o){return Object.assign({id:uid(),name:'Grid meter',qty:1,model:'m_elite440',ct:'ct_none',rsCable:'c_485_1p',rsLen:20,ctCable:'c_none',ctLen:0,install:true},o||{})}
 function cableRun(o){return Object.assign({id:uid(),name:'Incomer to receiver node',type:'c_3c25',len:15},o||{})}
 function extra(o){return Object.assign({id:uid(),name:'',unit:'no',qty:1,rate:0},o||{})}
@@ -398,7 +398,7 @@ function renderBuild(){
     <div class="group-lbl">Optional (off by default)</div>
     ${F('PLC (if used for control)',`<select data-p="${P}plc">${ORDER.filter(id=>RATES[id].cat==='PLC'&&id!=='io_di').map(id=>`<option value="${id}" ${id===c.plc?'selected':''}>${esc(RATES[id].name)}${RATES[id].rate?' · '+inr(RATES[id].rate):''}</option>`).join('')}</select>`)}
     ${F('Extra DI/DO modules',num(P+'io',c.io))}
-    ${F('4G router (if no campus internet)',sel(P+'router','Router',c.router))}
+    ${F('4G router (holds the backup SIM)',sel(P+'router','Router',c.router))}
     ${F('4G external antenna qty',num(P+'ant4g',c.ant4g))}
     ${F('Ethernet switch',sel(P+'sw','Switch',c.sw))}
     ${F('UPS (client scope in the proposal)',sel(P+'ups','UPS',c.ups))}
@@ -421,7 +421,7 @@ function renderBuild(){
   $('#cables').innerHTML=S.cables.length?`<table><thead><tr><th>Run</th><th>Cable</th><th class="n">Length (m)</th><th class="n">Cost</th><th></th></tr></thead><tbody>${S.cables.map((c,i)=>`<tr><td><input data-p="cables.${i}.name" value="${esc(c.name)}"></td><td><select data-p="cables.${i}.type" style="width:100%;font:13px Inter;padding:4px">${opts('Cable',c.type)}</select></td><td style="width:110px"><input class="r" type="number" data-p="cables.${i}.len" value="${c.len}"></td><td class="n" data-cost="cable:${c.id}"></td><td><button class="btn del" data-del="cables:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No bulk cable runs.</p>';
   $('#extras').innerHTML=S.extras.length?`<table><thead><tr><th>Description</th><th style="width:80px">Unit</th><th class="n" style="width:90px">Qty</th><th class="n" style="width:120px">Cost rate (₹)</th><th class="n">Cost</th><th></th></tr></thead><tbody>${S.extras.map((x,i)=>`<tr><td><input data-p="extras.${i}.name" value="${esc(x.name)}" placeholder="Item description"></td><td><input data-p="extras.${i}.unit" value="${esc(x.unit)}"></td><td><input class="r" type="number" data-p="extras.${i}.qty" value="${x.qty}"></td><td><input class="r" type="number" data-p="extras.${i}.rate" value="${x.rate}"></td><td class="n" data-cost="extra:${x.id}"></td><td><button class="btn del" data-del="extras:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No other items.</p>';
   const v=S.services;
-  $('#services').innerHTML=F('Site survey visits',num('services.survey',v.survey))+F('Complete software, dashboard &amp; SCADA (lots)',num('services.eng',v.eng,0.5))+F('Commissioning engineer-days',num('services.commDays',v.commDays,0.5))+F('Trips (travel &amp; stay)',num('services.travel',v.travel))+F('Training sessions',num('services.train',v.train))+F('AMC / support years',num('services.amcYears',v.amcYears))+F('Data SIM / internet years',num('services.simYears',v.simYears))+F('Domain renewal years',num('services.domainYears',v.domainYears||0))+'<div class="note">Node, meter and panel installation are switched on inside each group above.</div>';
+  $('#services').innerHTML=F('Site survey visits',num('services.survey',v.survey))+F('Complete software, dashboard &amp; SCADA (lots)',num('services.eng',v.eng,0.5))+F('Commissioning engineer-days',num('services.commDays',v.commDays,0.5))+F('Trips (travel &amp; stay)',num('services.travel',v.travel))+F('Training sessions',num('services.train',v.train))+F('AMC (years) - not included by default',num('services.amcYears',v.amcYears))+F('Backup SIM recharge (years)',num('services.simYears',v.simYears))+F('Domain renewal (years)',num('services.domainYears',v.domainYears||0))+'<div class="note">Node, meter and panel installation are switched on inside each group above.</div>';
   const c=S.com;
   $('#com').innerHTML=`<div class="f" style="grid-column:span 2"><label>Margin on cost</label><div class="mrg"><input type="range" min="0" max="40" step="0.5" data-p="com.margin" value="${c.margin}"><input type="number" min="0" max="100" step="0.5" data-p="com.margin" value="${c.margin}"> %</div></div>`+F('Contingency on materials (%)',num('com.contingency',c.contingency,0.5))+F('Packing &amp; forwarding (%)',num('com.pack',c.pack,0.5))+F('Freight (%)',num('com.freight',c.freight,0.5))+F('GST (%)',num('com.gst',c.gst,1))+F('Round total to (₹)',`<select data-p="com.round">${[1,100,1000,5000,10000].map(r=>`<option value="${r}" ${+c.round===r?'selected':''}>${r===1?'No rounding':'₹ '+r.toLocaleString('en-IN')}</option>`).join('')}</select>`)+F('Margin on services',chk('com.svcMargin',c.svcMargin,'Apply margin to services too'));
   recalc();
@@ -462,7 +462,7 @@ function bom(){
   return {raw:L,lines:[...M.values()]};
 }
 const SECS=['Rooftop nodes','Receiver node','Energy meters','Cabling','Other items','Services'];
-const SVC_LABEL={sv_node:'Installation, rooftop & receiver nodes',sv_meter:'Installation, energy meters',sv_survey:'Site survey',sv_eng:'Complete software, dashboard & SCADA',sv_comm:'Commissioning on site (days)',sv_travel:'Travel & stay (trips)',sv_train:'Customer training',sv_amc:'Annual maintenance (years)',sv_sim:'Data SIM / internet, yearly renewal',sv_domain:'Domain, yearly renewal'};
+const SVC_LABEL={sv_node:'Installation, rooftop & receiver nodes',sv_meter:'Installation, energy meters',sv_survey:'Site survey',sv_eng:'Complete software, dashboard & SCADA',sv_comm:'Commissioning on site (days)',sv_travel:'Travel & stay (trips)',sv_train:'Customer training',sv_amc:'Annual maintenance (years)',sv_sim:'Backup data SIM recharge (yearly)',sv_domain:'Domain renewal (yearly)'};
 function totals(){
   const {raw,lines}=bom(),c=S.com,m=(+c.margin||0)/100;
   let mat=0,svc=0;lines.forEach(l=>{const a=l.qty*l.rate;l.cost=a;if(l.sec==='Services')svc+=a;else mat+=a});
@@ -522,6 +522,19 @@ function renderRates(){
 }
 
 /* ---------------- print ---------------- */
+function termsHtml(p){
+  const amc=+((S.services&&S.services.amcYears)||0), panels=(S.panels||[]).reduce((a,x)=>a+(+x.qty||0),0), L=[];
+  if(p.notes)L.push(esc(p.notes));
+  L.push("<b>Warranty:</b> All devices supplied carry a one-year replacement warranty.");
+  if(!panels)L.push("<b>Control panels:</b> Not considered in this quotation. A control panel may be taken up later, once the complete scope and the multiple works are finalised, and would be done with the in-house control panel team so that no separate timeline has to be created for it.");
+  L.push("<b>Yearly renewals:</b> The domain (web address) and the backup data SIM recharge have to be renewed every year. The SIM is a backup link: if the campus internet goes down, it activates automatically and keeps the system online. The renewal amounts above cover the years listed.");
+  if(!amc)L.push("<b>AMC:</b> Not included. It will be considered after approval of the project.");
+  L.push("<b>Payment terms:</b> Materials: 100 % payment before dispatch. Software, dashboard and SCADA: 50 % advance and the remaining 50 % after deployment. Other services: as agreed in the purchase order.");
+  L.push("Prices in INR. Quotation valid for "+esc(p.validity)+" days from the date above.");
+  L.push("Final prices depend on the site survey and supplier confirmation.");
+  L.push("Unless listed above, excludes civil work, cable trenching, CT/PT supply, the campus internet connection and items in the client's scope.");
+  return L.map(x=>"<li>"+x+"</li>").join("");
+}
 function printDoc(internal,go=true){
   const T=totals(),p=S.project,c=S.com;let rows='',n=0;
   SECS.forEach(s=>{const ls=T.lines.filter(l=>l.sec===s);if(!ls.length)return;rows+=`<tr class="sec"><td colspan="${internal?8:6}"><b>${s}</b></td></tr>`;
@@ -533,7 +546,7 @@ function printDoc(internal,go=true){
   <div class="qmeta"><div><b>Client:</b> ${esc(p.client||'–')}</div><div><b>Prepared by:</b> ${esc(p.preparedBy||'–')}</div><div style="grid-column:1/-1"><b>Site / project:</b> ${esc(p.site||'–')}</div></div>
   <table><thead><tr><th>#</th><th>Description</th><th>Unit</th><th class="n">Qty</th>${internal?'<th class="n">Cost rate</th><th class="n">Cost</th>':''}<th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
   <table class="qtot"><tr><td>Materials</td><td class="n">${inr(T.sellMat)}</td></tr><tr><td>Services</td><td class="n">${inr(T.sellSvc)}</td></tr>${T.pack?`<tr><td>Packing &amp; forwarding (${c.pack} %)</td><td class="n">${inr(T.pack)}</td></tr>`:''}${T.frt?`<tr><td>Freight (${c.freight} %)</td><td class="n">${inr(T.frt)}</td></tr>`:''}<tr><td><b>Total excl. GST</b></td><td class="n"><b>${inr(T.base)}</b></td></tr><tr><td>GST (${c.gst} %)</td><td class="n">${inr(T.gst)}</td></tr><tr class="g"><td>Total incl. GST</td><td class="n">${inr(T.grandR)}</td></tr></table>
-  <div class="qterms"><h3>Notes</h3><ol>${p.notes?`<li>${esc(p.notes)}</li>`:''}<li>Prices in INR. Quotation valid for ${esc(p.validity)} days from the date above.</li><li>Final prices depend on the site survey and supplier confirmation.</li><li>Yearly renewals (domain, data SIM / internet) are billed every year; the amount above covers the years listed.</li><li>Unless listed above, excludes civil work, cable trenching, CT/PT supply and items in the client's scope.</li><li>Delivery and payment terms as agreed in the purchase order.</li></ol></div>`;
+  <div class="qterms"><h3>Notes</h3><ol>${termsHtml(p)}</ol></div>`;
   if(go)setTimeout(()=>window.print(),60);
 }
 
@@ -543,6 +556,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({S,RATES,ORDER}))}ca
 function migrate(){if(!S.receivers||!S.receivers.length){S.receivers=[receiverNode()]}delete S.panels;S.nodes=(S.nodes||[]).filter(g=>!/receiver/i.test(g.name||''));if(!S.nodes.length)S.nodes=[nodeGroup()];if(!S.cables)S.cables=[];if(!S.meters)S.meters=[meterGroup()];if(!S.extras)S.extras=[]}
 function fixRates(){DEFAULT_RATES.forEach(([cat,id,name,unit,rate,ex])=>{if(!RATES[id]){RATES[id]={cat,id,name,unit,rate,...(ex||{})};ORDER.push(id)}});
   Object.values(RATES).forEach(r=>{r.name=String(r.name).replace(new RegExp('Veloni'+'cs\\s*','gi'),'')});
+  if(RATES.sv_sim)RATES.sv_sim.name='Backup data SIM recharge (yearly)';if(RATES.sv_domain)RATES.sv_domain.name='Domain (web address) renewal (yearly)';
   const e=RATES.sv_eng;if(e){e.name='Complete software, dashboard and SCADA';if([40000,45000,60000].includes(+e.rate))e.rate=350000}}
 function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.S&&d.RATES){S=d.S;migrate();RATES=d.RATES;ORDER=d.ORDER;fixRates();return true}}catch(e){}return false}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
